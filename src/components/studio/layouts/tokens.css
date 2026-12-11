@@ -97,13 +97,11 @@
   --radius-card: 24px;
   --space-section: clamp(28px, 5vw, 56px);
   --space-card-pad: clamp(20px, 2.6vw, 30px);
-  --space-next-pad: clamp(22px, 3vw, 34px);
-  --space-bento-gap: 12px;
-  --space-row: 14px;
-  --space-block: 18px;
   --space-stat-x: 24px;
-  --measure-body: 62ch;
-  --measure-longform: 68ch;
+  --space-deck-x: clamp(12px, 1.6vw, 24px);
+  --space-deck-face-pad: clamp(14px, 2vw, 24px);
+  --deck-thumbs-peek: clamp(84px, 12vh, 112px);
+  --radius-thumb: 12px;
   --hero-aspect: 16 / 8;
   --hero-aspect-compact: 4 / 3;
 
@@ -422,79 +420,403 @@ body .pocket--static * {
   margin-left: 0.3em;
 }
 
-.case-body {
-  margin: 0;
-  color: var(--color-muted);
-  max-width: var(--measure-body);
-  line-height: 1.55;
-}
+/* ── Case study deck ──────────────────────────────────────────────────────── */
 
-.case-bento {
-  display: grid;
-  gap: var(--space-bento-gap);
-  margin-top: var(--space-section);
-}
-
-@media (min-width: 900px) {
-  .case-bento {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .case-bento-product {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .case-bento-details {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .case-bento-story {
-    grid-column: 2;
-    grid-row: 1 / 3;
-  }
-
-  .case-bento-impact {
-    grid-column: 1 / 3;
-    grid-row: 3;
-  }
-}
-
-/* Details rows — value first visually, label first for screen readers */
-.case-details-row {
+/**
+ * The header and the deck share exactly one screen. `clip` rather than
+ * `hidden` on both axes: the thumbnail row is meant to be cut by the bottom
+ * edge, and a flung card must not widen the page, but neither should make a
+ * scroll container.
+ */
+.case-full {
   display: flex;
   flex-direction: column;
-  padding-block: var(--space-row);
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+
+/* Auto inline margins would otherwise shrink the header to its content in a flex column */
+.case-full > header {
+  width: 100%;
+}
+
+.case-full-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.case-deck {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--space-deck-x);
+  outline: none;
+}
+
+/* Equal outer columns keep the count centred however long the two links get */
+.case-deck-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 10px;
+}
+
+.case-deck-bar-end {
+  justify-self: end;
+}
+
+.case-deck-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 64ch;
+  margin: auto;
+  text-align: center;
+}
+
+.case-deck-intro-meta {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.case-deck-intro-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 44px);
+  line-height: 1.08;
+}
+
+.case-deck-intro-chips {
+  justify-content: center;
+}
+
+.case-deck-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 24px;
+  width: 100%;
+  margin: clamp(24px, 4vh, 44px) 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.case-deck-facts div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.case-deck-facts dt,
+.case-deck-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.case-deck-facts dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Number and label at the top, the substance settled at the bottom */
+.case-deck-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(4px, 1vw, 12px);
+}
+
+.case-deck-text-main {
+  max-width: 44ch;
+}
+
+.case-deck-number {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 3.6vw, 52px);
+  line-height: 1;
+  color: color-mix(in oklab, var(--color-muted) 45%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.case-deck-label {
+  margin: 10px 0 0;
+}
+
+.case-deck-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 1.8vw, 24px);
+  line-height: 1.15;
+}
+
+.case-deck-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.case-deck-stats {
+  display: grid;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-deck-stats li {
+  display: grid;
+  gap: 2px;
+  padding-block: 12px;
   border-top: 1px solid var(--color-line);
 }
 
-.case-details-row:first-of-type {
+.case-deck-stats li:first-child {
   border-top: none;
   padding-top: 4px;
 }
 
-.case-details-row dt {
-  order: 2;
-  font-size: 15px;
+.case-deck-figure {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.case-deck-stat-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.case-deck-stat-body {
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--color-muted);
 }
 
-.case-details-row dd {
-  order: 1;
-  margin: 0;
-  font-weight: 500;
+.case-deck-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  perspective: 1800px;
+}
+
+.case-deck-card {
+  position: absolute;
+  inset: 0;
+}
+
+.case-deck-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-deck-face-pad);
+  overflow: hidden;
+  padding: var(--space-deck-face-pad);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--tint) 55%, var(--color-surface-raised));
+  box-shadow: var(--shadow-shot);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.case-deck-face:active {
+  cursor: grabbing;
+}
+
+/* Text in the left third, the image in the other two */
+@media (min-width: 900px) {
+  .case-deck-face {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+.case-deck-face--intro {
+  display: flex;
+  overflow-y: auto;
+}
+
+.case-deck-media {
+  min-height: 0;
+  display: flex;
+}
+
+.case-deck-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius-shot);
+  box-shadow: var(--shadow-tile-shot);
+  pointer-events: none;
+}
+
+.case-deck-media-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 8%;
+  border-radius: var(--radius-shot);
+  background: color-mix(in oklab, var(--tint) 70%, var(--color-surface-raised));
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.case-deck-count {
+  font-size: 13px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.case-deck-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
   color: var(--color-ink);
+  font-size: 15px;
+  cursor: pointer;
 }
 
-.case-story-block {
-  padding-block: var(--space-block);
-  border-top: 1px solid var(--color-line);
+.case-deck-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
-.case-story-block:first-child {
-  border-top: none;
-  padding-top: 0;
+/**
+ * A fixed slot shorter than the thumbnails, so the row is cut by the bottom of
+ * the screen and reads as more cards waiting below rather than a toolbar.
+ */
+/* The end padding keeps the next button clear of the fixed theme toggle */
+.case-deck-pager {
+  flex: 0 0 var(--deck-thumbs-peek);
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+  padding-inline-end: 56px;
+}
+
+.case-deck-thumbs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: safe center;
+  margin: 0;
+  padding: 18px 6px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.case-deck-thumbs li {
+  flex: 0 0 auto;
+}
+
+.case-deck-thumbs li + li {
+  margin-left: -18px;
+}
+
+.case-deck-thumb {
+  position: relative;
+  display: block;
+  width: clamp(150px, 13vw, 210px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-thumb);
+  background: color-mix(in oklab, var(--tint) 55%, var(--color-surface-raised));
+  box-shadow: var(--shadow-tile-shot);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.78;
+  transform: rotate(var(--fan));
+  transition:
+    transform var(--duration-hover) var(--ease-out),
+    opacity var(--duration-hover) var(--ease-out);
+}
+
+.case-deck-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.55;
+}
+
+/* Top-aligned, because the bottom of every thumbnail sits below the fold */
+.case-deck-thumb-label {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 20px;
+  font-size: 14px;
+  line-height: 1.2;
+  background: linear-gradient(
+    color-mix(in oklab, var(--tint) 85%, var(--color-surface-raised)) 45%,
+    transparent
+  );
+}
+
+.case-deck-thumb-label span {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.case-deck-thumb[aria-current='true'] {
+  z-index: 1;
+  opacity: 1;
+  border-color: color-mix(in oklab, var(--color-ink) 35%, transparent);
+  transform: translateY(-10px) rotate(0deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case-deck-arrow:not(:disabled):hover {
+    border-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
+  }
+
+  .case-deck-thumb:not([aria-current='true']):hover {
+    opacity: 1;
+    transform: translateY(-6px) rotate(calc(var(--fan) * 0.5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-deck-thumb {
+    transition: opacity var(--duration-hover) var(--ease-out);
+  }
 }
 
 .case-stats {
@@ -556,26 +878,8 @@ body .pocket--static * {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
   padding: 0.3em 0.85em;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-muted);
-}
-
-/**
- * Above md the hero pocket shows these same tags, so the chips would repeat
- * them. They stay in the accessibility tree — the pocket's own tags are
- * aria-hidden, so removing these outright would lose them for screen readers.
- */
-@media (min-width: 700px) {
-  .case-chips--hero {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 
 .case-back {
@@ -594,35 +898,45 @@ body .pocket--static * {
   text-underline-offset: 4px;
 }
 
+/* Tinted with the next project's colour, so it previews where it goes */
 .case-next {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border-radius: var(--radius-card);
-  padding: var(--space-next-pad);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 14px;
+  border-radius: var(--radius-pill);
   background: var(--tint);
-  color: inherit;
+  color: var(--color-ink);
+  font-size: 14px;
+  white-space: nowrap;
   text-decoration: none;
 }
 
-.case-next-title {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 3vw, 40px);
-  line-height: 1.05;
+.case-next-kicker {
+  color: var(--color-muted);
 }
 
-.case-next:hover .case-next-title,
-.case-next:focus-visible .case-next-title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+.case-next-arrow {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  font-size: 12px;
+  transition: transform var(--duration-hover) var(--ease-out);
 }
 
-.case-longform p {
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--color-ink);
-  margin: 0 0 16px;
+@media (hover: hover) and (pointer: fine) {
+  .case-next:hover .case-next-arrow {
+    transform: translateX(2px);
+  }
+}
+
+@media (max-width: 559.98px) {
+  .case-next-kicker {
+    display: none;
+  }
 }
 
 /* ── Cursor pill ──────────────────────────────────────────────────────────── */

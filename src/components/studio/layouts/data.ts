@@ -1,5 +1,5 @@
 import { SUBSTACK_URL } from '../../../constants/currently'
-import { DELOITTE, MID_PLATFORM, SIGTECH } from '../../../constants/media'
+import { DELOITTE, MID_PLATFORM, OLD_PLATFORM, SIGTECH } from '../../../constants/media'
 import { CV_PUBLIC_PATH } from '../../../constants/site'
 
 /**
@@ -23,12 +23,24 @@ export type CaseStudy = {
   /** Optional italic note after "Impact" */
   impactNote?: string
   impact: { figure: string; title: string; body: string }[]
-  /** Optional long-form content below the bento */
-  sections?: {
-    heading: string
-    paragraphs: string[]
-    image?: { src: string; alt: string; caption?: string }
-  }[]
+  /**
+   * The case study deck, card by card. Optional: without it the deck is built
+   * from `product`, `story` and `impact`, with `gallery` supplying the images.
+   */
+  slides?: CaseSlide[]
+  /** Images for the derived deck, in card order. A card past the end has none. */
+  gallery?: CaseImage[]
+}
+
+export type CaseImage = { src: string; alt: string }
+
+export type CaseSlide = {
+  /** Short name, shown on the card and its thumbnail: "Problem" */
+  label: string
+  title: string
+  body?: string
+  image?: CaseImage
+  stats?: CaseStudy['impact']
 }
 
 export type Project = {
@@ -107,7 +119,13 @@ export const PROJECTS: Project[] = [
           body: 'Made directly in the codebase in my first three months',
         },
       ],
-      sections: [],
+      gallery: [
+        { src: MID_PLATFORM.compsLight, alt: 'DoorFeed comparables, restructured around the map' },
+        { src: OLD_PLATFORM.posthog, alt: 'A PostHog session review, with rage clicks gathered around comparables' },
+        { src: MID_PLATFORM.compsDark, alt: 'The single filter-driven comparables view, in dark mode' },
+        { src: MID_PLATFORM.businessPlan, alt: 'The business plan view, built on the same pattern' },
+        { src: MID_PLATFORM.navBar, alt: 'Navigation consolidated into a single grouped dropdown' },
+      ],
     },
   },
   {
@@ -174,7 +192,13 @@ export const PROJECTS: Project[] = [
           body: 'B2B finance analytics products taken from definition to delivery',
         },
       ],
-      sections: [],
+      gallery: [
+        { src: SIGTECH.shipped, alt: 'SigTech MAGIC — the shipped view, with chat beside its tasks and actions' },
+        { src: SIGTECH.quantIde, alt: 'The Quant IDE the work started inside' },
+        { src: SIGTECH.pivot3, alt: 'Explorations from the third pivot, past a chat-only product' },
+        { src: SIGTECH.verifySource, alt: 'Answers with a verifiable source, related views and attributed copy' },
+        { src: SIGTECH.metabase, alt: 'Pilot metrics in Metabase, tracking each direction' },
+      ],
     },
   },
   {
@@ -235,7 +259,13 @@ export const PROJECTS: Project[] = [
           body: 'Engineering, subject experts and business stakeholders',
         },
       ],
-      sections: [],
+      gallery: [
+        { src: DELOITTE.bento, alt: 'Selected work from the Deloitte Innovations team' },
+        { src: DELOITTE.sketches, alt: 'Early sketches from the Innovations team' },
+        { src: DELOITTE.nlgWizard, alt: 'Deloitte Insight Summariser — step one of the five-step drafting wizard' },
+        { src: DELOITTE.think, alt: 'Deloitte THiNK, the refreshed knowledge base' },
+        { src: DELOITTE.hrAssistant, alt: 'Phone screens for an HR conversational assistant' },
+      ],
     },
   },
   {
@@ -285,7 +315,6 @@ export const PROJECTS: Project[] = [
           body: 'Using Framer and Webflow prototypes instead of early builds',
         },
       ],
-      sections: [],
     },
   },
 ]
@@ -295,6 +324,29 @@ export const STACK_PROJECTS = PROJECTS.filter((p) => p.slug !== 'brushh')
 
 export function getProject(slug: string): Project | undefined {
   return PROJECTS.find((p) => p.slug === slug)
+}
+
+/**
+ * The cards for a project's case study deck.
+ *
+ * Until a project has hand-written `slides`, the deck is the case study it
+ * already had, in reading order: product, problem, solution, result, impact.
+ */
+export function getSlides(project: Project): CaseSlide[] {
+  const { caseStudy } = project
+  if (caseStudy.slides && caseStudy.slides.length > 0) return caseStudy.slides
+
+  const derived: CaseSlide[] = [
+    { label: 'Product', title: project.shortTitle, body: caseStudy.product },
+    ...caseStudy.story.map((block) => ({ label: block.label, title: block.subtitle, body: block.body })),
+    {
+      label: 'Impact',
+      title: caseStudy.impactNote ? `What changed, ${caseStudy.impactNote}` : 'What changed',
+      stats: caseStudy.impact,
+    },
+  ]
+
+  return derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i] }))
 }
 
 /** DoorFeed → SigTech → Deloitte → Brushh → back to DoorFeed. */

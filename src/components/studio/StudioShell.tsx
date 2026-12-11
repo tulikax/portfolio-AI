@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, useMatch } from 'react-router-dom'
 import LayoutSwitcher from './LayoutSwitcher'
 import useStudioLayout, { useEffectiveLayout, useIsCompact } from './useStudioLayout'
 import useStudioTheme from './useStudioTheme'
@@ -18,6 +18,8 @@ export default function StudioShell() {
   const [layout, setLayout] = useStudioLayout()
   const effectiveLayout = useEffectiveLayout()
   const compact = useIsCompact()
+  // Both layouts share one case study template, so there the choice has no effect
+  const onCaseStudy = useMatch('/studio/:slug') !== null
   const [theme, toggleTheme] = useStudioTheme()
 
   // The body class is what undoes `cursor: none` and the black background set
@@ -50,7 +52,7 @@ export default function StudioShell() {
       <LayoutSwitcher
         value={layout}
         onChange={setLayout}
-        showLayouts={!compact}
+        showLayouts={!compact && !onCaseStudy}
         theme={theme}
         onToggleTheme={toggleTheme}
       />

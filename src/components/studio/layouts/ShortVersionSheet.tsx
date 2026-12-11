@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ImpactStats } from './case/CaseBento'
+import ImpactStats from './case/ImpactStats'
 import type { Project } from './data'
 
 const ROWS = [

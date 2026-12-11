@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../Chrome'
-import PocketStage from '../PocketStage'
-import { getNextProject, getProject, type CaseStudy } from '../data'
+import { getNextProject, getProject } from '../data'
 import { useLayoutSearch } from '../../useStudioLayout'
-import CaseBento from './CaseBento'
+import CaseDeck from './CaseDeck'
 
 const container: React.CSSProperties = {
   maxWidth: 'var(--container-max)',
@@ -34,7 +33,12 @@ function BackLink({ slug }: { slug: string }) {
   )
 }
 
-function CaseHeader({ project }: { project: ReturnType<typeof getProject> & object }) {
+/**
+ * The page's h1, kept out of the deck so it is still there once the intro card
+ * has been swiped away. The intro card shows the same headline to sighted
+ * readers.
+ */
+function CaseHeading({ project }: { project: ReturnType<typeof getProject> & object }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Arriving on the page, the reader should start at the title, not mid-scroll
@@ -43,126 +47,30 @@ function CaseHeader({ project }: { project: ReturnType<typeof getProject> & obje
     headingRef.current?.focus()
   }, [project.slug])
 
-  const hasHero = !!project.screenshot
-
   return (
-    <header>
-      <BackLink slug={project.slug} />
-
-      <p
-        style={{
-          margin: 'var(--space-section) 0 10px',
-          color: 'var(--color-muted)',
-          fontSize: 15,
-        }}
-      >
-        {project.company}, {project.when.toLowerCase()}
-      </p>
-
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        style={{
-          margin: 0,
-          fontFamily: 'var(--font-display)',
-          fontWeight: 400,
-          fontSize: 'clamp(34px, 5vw, 64px)',
-          lineHeight: 1.04,
-          maxWidth: '24ch',
-          outline: 'none',
-        }}
-      >
-        {project.headline}
-      </h1>
-
-      {project.tags.length > 0 && (
-        // With a hero the pocket already shows these above md, so the chips
-        // become screen-reader-only there rather than disappearing entirely
-        <ul className={hasHero ? 'case-chips case-chips--hero' : 'case-chips'}>
-          {project.tags.map((tag) => (
-            <li key={tag} className="case-chip">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )}
-    </header>
+    <h1 ref={headingRef} tabIndex={-1} className="studio-alt-sr">
+      {project.company}: {project.headline}
+    </h1>
   )
 }
 
-function LongformSections({ sections }: { sections: CaseStudy['sections'] }) {
-  if (!sections || sections.length === 0) return null
-
-  return (
-    <div className="case-longform" style={{ marginTop: 'var(--space-section)' }}>
-      {sections.map((section) => (
-        <section
-          key={section.heading}
-          style={{ maxWidth: 'var(--measure-longform)', marginBottom: 'var(--space-section)' }}
-        >
-          <h2
-            style={{
-              margin: '0 0 14px',
-              fontFamily: 'var(--font-display)',
-              fontWeight: 400,
-              fontSize: 'clamp(28px, 3vw, 38px)',
-              lineHeight: 1.1,
-            }}
-          >
-            {section.heading}
-          </h2>
-
-          {section.paragraphs.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
-
-          {section.image && (
-            <figure style={{ margin: '24px 0 0' }}>
-              <img
-                src={section.image.src}
-                alt={section.image.alt}
-                loading="lazy"
-                decoding="async"
-                style={{
-                  width: '100%',
-                  aspectRatio: '16 / 10',
-                  objectFit: 'cover',
-                  borderRadius: 'var(--radius-stage)',
-                  display: 'block',
-                }}
-              />
-              {section.image.caption && (
-                <figcaption style={{ marginTop: 10, fontSize: 14, color: 'var(--color-muted)' }}>
-                  {section.image.caption}
-                </figcaption>
-              )}
-            </figure>
-          )}
-        </section>
-      ))}
-    </div>
-  )
-}
-
-function NextProject({ slug, hasLongform }: { slug: string; hasLongform: boolean }) {
+function NextProject({ slug }: { slug: string }) {
   const next = getNextProject(slug)
   const layoutSearch = useLayoutSearch()
 
   return (
     <Link
       to={`/studio/${next.slug}${layoutSearch}`}
-      className="case-next"
+      className="case-next studio-alt-press"
       aria-label={`Next project: ${next.company}, ${next.shortTitle}`}
-      style={{
-        marginTop: hasLongform ? 'var(--space-section)' : 12,
-        ['--tint' as string]: `var(--tint-${next.tint})`,
-      }}
+      style={{ ['--tint' as string]: `var(--tint-${next.tint})` }}
     >
-      <span aria-hidden="true" style={{ fontSize: 14, color: 'var(--color-muted)' }}>
-        Next project: {next.company}
+      <span aria-hidden="true" className="case-next-kicker">
+        Next project
       </span>
-      <span aria-hidden="true" className="case-next-title">
-        {next.shortTitle}
+      <span aria-hidden="true">{next.company}</span>
+      <span aria-hidden="true" className="case-next-arrow">
+        →
       </span>
     </Link>
   )
@@ -200,7 +108,7 @@ function CaseNotFound() {
   )
 }
 
-/** The bento-summary case study, used by the Pocket stack and Bento layouts. */
+/** The case study deck, used by the Pocket stack and Bento layouts. */
 export default function CasePage({ slug }: { slug: string }) {
   const project = getProject(slug)
 
@@ -210,26 +118,20 @@ export default function CasePage({ slug }: { slug: string }) {
 
   if (!project) return <CaseNotFound />
 
-  const sections = project.caseStudy.sections
-  const hasLongform = !!sections && sections.length > 0
-
   return (
     <div className="studio-alt">
-      <SiteHeader />
-
-      <main style={container}>
-        <CaseHeader project={project} />
-
-        {project.screenshot && (
-          <div style={{ marginTop: 'var(--space-section)' }}>
-            <PocketStage project={project} variant="static" hero eager />
-          </div>
-        )}
-
-        <CaseBento project={project} />
-        <LongformSections sections={sections} />
-        <NextProject slug={slug} hasLongform={hasLongform} />
-      </main>
+      <div className="case-full">
+        <SiteHeader />
+        <main className="case-full-main">
+          <CaseHeading project={project} />
+          <CaseDeck
+            key={project.slug}
+            project={project}
+            back={<BackLink slug={project.slug} />}
+            next={<NextProject slug={slug} />}
+          />
+        </main>
+      </div>
 
       <SiteFooter />
     </div>
