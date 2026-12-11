@@ -749,7 +749,7 @@ body .pocket--static * {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   padding: 0;
-  border: 1px solid var(--color-line);
+  border: none;
   border-radius: var(--radius-thumb);
   background: color-mix(in oklab, var(--tint) 55%, var(--color-surface-raised));
   box-shadow: var(--shadow-tile-shot);
@@ -758,9 +758,15 @@ body .pocket--static * {
   text-align: left;
   cursor: pointer;
   opacity: 0.78;
-  transform: rotate(var(--fan));
+  /*
+   * Hinged at the bottom edge, which sits below the fold, so opening reads as
+   * a lid lifting out of the row. Every state lists the same transform
+   * functions in the same order so the browser can interpolate between them.
+   */
+  transform-origin: bottom center;
+  transform: perspective(700px) translate(var(--shift, 0px), 0) rotate(var(--fan)) rotateX(0deg) scale(1);
   transition:
-    transform var(--duration-hover) var(--ease-out),
+    transform var(--duration-layout) var(--ease-out),
     opacity var(--duration-hover) var(--ease-out);
 }
 
@@ -796,11 +802,32 @@ body .pocket--static * {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * The selector starting to match is what restarts the animation, so the
+ * thumbnail opens afresh every time its card comes to the front. Timed off
+ * the main card's enter duration, which the deck sets as --deck-open.
+ */
 .case-deck-thumb[aria-current='true'] {
   z-index: 1;
   opacity: 1;
-  border-color: color-mix(in oklab, var(--color-ink) 35%, transparent);
-  transform: translateY(-10px) rotate(0deg);
+  transform: perspective(700px) translate(0px, -12px) rotate(0deg) rotateX(0deg) scale(1.06);
+  animation: case-deck-thumb-open var(--deck-open, 0.55s) var(--ease-out) both;
+}
+
+@keyframes case-deck-thumb-open {
+  from {
+    opacity: 0.78;
+    transform: perspective(700px) translate(0px, 6px) rotate(var(--fan)) rotateX(68deg) scale(0.98);
+  }
+}
+
+/* The neighbours step aside to make room for the open card */
+.case-deck-thumbs li:has(+ li > [aria-current='true']) > .case-deck-thumb {
+  --shift: -14px;
+}
+
+.case-deck-thumbs li:has(> [aria-current='true']) + li > .case-deck-thumb {
+  --shift: 14px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -810,13 +837,18 @@ body .pocket--static * {
 
   .case-deck-thumb:not([aria-current='true']):hover {
     opacity: 1;
-    transform: translateY(-6px) rotate(calc(var(--fan) * 0.5));
+    transform: perspective(700px) translate(var(--shift, 0px), -6px) rotate(calc(var(--fan) * 0.5)) rotateX(0deg)
+      scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .case-deck-thumb {
     transition: opacity var(--duration-hover) var(--ease-out);
+  }
+
+  .case-deck-thumb[aria-current='true'] {
+    animation: none;
   }
 }
 

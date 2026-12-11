@@ -306,7 +306,10 @@ export default function CaseDeck({
   const deck = (
     <section
       className="case-deck"
-      style={{ ['--tint' as string]: `var(--tint-${project.tint})` }}
+      style={{
+        ['--tint' as string]: `var(--tint-${project.tint})`,
+        ['--deck-open' as string]: `${tweaks.enterDuration}s`,
+      }}
       aria-roledescription="carousel"
       aria-label={`${project.company} case study`}
       tabIndex={-1}
