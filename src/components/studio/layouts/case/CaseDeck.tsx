@@ -18,9 +18,11 @@ const SWIPE_VELOCITY = 400
 /** A slow drag has to travel this far to count, in px. */
 const SWIPE_DISTANCE = 110
 /** Wheel travel that counts as a deliberate scroll, in px. */
-const WHEEL_DISTANCE = 40
+const WHEEL_DISTANCE = 30
 /** A pause this long between wheel events ends a gesture, in ms. */
-const WHEEL_GESTURE_GAP = 180
+const WHEEL_GESTURE_GAP = 160
+/** After a step, the trailing momentum of the same gesture is ignored this long, in ms. */
+const WHEEL_SETTLE = 200
 
 /** Alternating rest angles for the thumbnail fan, in degrees. */
 const FAN = [-4, 3, -2, 4, -3, 2]
@@ -248,35 +250,50 @@ export default function CaseDeck({
   }
 
   /**
-   * A trackpad keeps firing wheel events for a second or more after the fingers
-   * lift, so a gesture is only finished once the events have stopped for a
-   * moment — otherwise one swipe would flick through several cards.
+   * Scrolling down anywhere on the page moves forward and scrolling up moves
+   * back; nothing under the cursor scrolls on its own, so the wheel always
+   * means the deck.
+   *
+   * A trackpad keeps firing wheel events for a second or more after the
+   * fingers lift. That momentum only ever decays, so once a step has settled a
+   * swell in the deltas is a fresh swipe and steps again straight away, rather
+   * than waiting for the old gesture's tail to run out.
    */
   useEffect(() => {
     let travelled = 0
     let lastEvent = 0
+    let lastSize = 0
+    let steppedAt = -Infinity
     let spent = false
 
     function onWheel(e: WheelEvent) {
-      const target = e.target as Element
-      const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY)
-      if (target.closest('.deck-tweaks')) return
+      if ((e.target as Element).closest('.deck-tweaks')) return
+      e.preventDefault()
 
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1
+      const delta = e.deltaY * unit
+      const size = Math.abs(delta)
       const now = performance.now()
-      if (now - lastEvent > WHEEL_GESTURE_GAP) {
+
+      const paused = now - lastEvent > WHEEL_GESTURE_GAP
+      const swelled = now - steppedAt > WHEEL_SETTLE && size > lastSize * 1.5 + 4
+      if (paused || (spent && swelled)) {
         spent = false
         travelled = 0
       }
       lastEvent = now
-      if (spent) return
+      lastSize = size
+      if (spent || delta === 0) return
 
-      travelled += sideways ? e.deltaX : e.deltaY
+      if (Math.sign(delta) !== Math.sign(travelled)) travelled = 0
+      travelled += delta
       if (Math.abs(travelled) < WHEEL_DISTANCE) return
       step(travelled > 0 ? 1 : -1)
+      steppedAt = now
       spent = true
     }
 
-    window.addEventListener('wheel', onWheel, { passive: true })
+    window.addEventListener('wheel', onWheel, { passive: false })
     return () => window.removeEventListener('wheel', onWheel)
   }, [step])
 
@@ -351,35 +368,42 @@ export default function CaseDeck({
             />
           </motion.div>
         </AnimatePresence>
-      </div>
 
-      <div className="case-deck-pager">
         <button
           type="button"
-          className="case-deck-arrow studio-alt-press"
+          className="case-deck-arrow case-deck-arrow--prev studio-alt-press"
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
           aria-label="Previous card"
         >
           <span aria-hidden="true">←</span>
         </button>
-
-        <ol
-          className="case-deck-thumbs"
-          style={{
-            ['--up-start' as string]: `max(30cqw, calc(${Math.max(index - 1, 0)} * var(--thumb-step) + var(--thumb-w) + 32px))`,
-          }}
+        <button
+          type="button"
+          className="case-deck-arrow case-deck-arrow--next studio-alt-press"
+          onClick={() => goTo(index + 1)}
+          disabled={index === total - 1}
+          aria-label="Next card"
         >
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div className="case-deck-pager">
+        <ol className="case-deck-thumbs" style={{ ['--count' as string]: Math.max(total - 2, 1) }}>
           {cards.map((card, i) => {
             const image = card.kind === 'slide' ? card.slide.image : project.screenshot
             const offset = i - index
             const state = offset < 0 ? 'past' : offset === 0 ? 'current' : 'next'
-            // Past cards pile from the left edge and upcoming ones fan out to the
-            // right, the nearest card on top of each, so every label stays in view
+            // Past cards pile against the left edge and upcoming ones against the
+            // right, the nearest card on top of each so every label stays in view.
+            // The current card lifts out from the middle, between the two.
             const x =
               state === 'past'
                 ? `calc(${i} * var(--thumb-step))`
-                : `calc(var(--up-start) + ${offset - 1} * var(--thumb-step))`
+                : state === 'current'
+                  ? 'calc(50cqw - var(--thumb-w) / 2)'
+                  : `calc(100cqw - var(--thumb-w) - ${total - 1 - i} * var(--thumb-step))`
             const z = state === 'past' ? i + 1 : state === 'current' ? total + 2 : total + 1 - offset
             return (
               <li
@@ -409,16 +433,6 @@ export default function CaseDeck({
             )
           })}
         </ol>
-
-        <button
-          type="button"
-          className="case-deck-arrow studio-alt-press"
-          onClick={() => goTo(index + 1)}
-          disabled={index === total - 1}
-          aria-label="Next card"
-        >
-          <span aria-hidden="true">→</span>
-        </button>
       </div>
     </section>
   )

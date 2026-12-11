@@ -688,13 +688,17 @@ body .pocket--static * {
   font-variant-numeric: tabular-nums;
 }
 
+/* Pinned to the viewport rather than the card, so they hold still through a flip */
 .case-deck-arrow {
-  flex: 0 0 auto;
-  align-self: center;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  translate: 0 -50%;
+  box-shadow: var(--shadow-tile-shot);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
   background: var(--color-surface-raised);
@@ -703,16 +707,23 @@ body .pocket--static * {
   cursor: pointer;
 }
 
-.case-deck-arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
+.case-deck-arrow--prev {
+  left: 14px;
 }
 
-/* The end padding keeps the next button clear of the fixed theme toggle */
+.case-deck-arrow--next {
+  right: 14px;
+}
+
+.case-deck-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The end padding keeps the last card clear of the fixed theme toggle */
 .case-deck-pager {
   flex: 0 0 var(--deck-thumbs-peek);
   display: flex;
-  gap: 12px;
   min-height: 0;
   padding-inline-end: 56px;
 }
@@ -721,12 +732,13 @@ body .pocket--static * {
  * A slot shorter than the thumbnails, so the row is cut by the bottom of the
  * screen and reads as cards waiting below rather than a toolbar. Each card is
  * placed absolutely from `--x`, which the deck works out per card: past cards
- * pile from the left edge, upcoming ones fan out from `--up-start`. Clipped
- * sideways only — the fan is meant to run off the right edge.
+ * pile against the left edge, upcoming ones against the right, leaving the
+ * width of the screen between them.
  */
 .case-deck-thumbs {
-  --thumb-w: clamp(160px, 15vw, 230px);
-  --thumb-step: clamp(60px, 6vw, 88px);
+  --thumb-w: min(clamp(160px, 15vw, 230px), 36cqw);
+  /* Tightens on narrow screens so the two piles never meet in the middle */
+  --thumb-step: clamp(12px, (100cqw - 2 * var(--thumb-w) - 48px) / var(--count), clamp(60px, 6vw, 88px));
 
   position: relative;
   flex: 1;
