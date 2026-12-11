@@ -260,7 +260,7 @@ export default function CaseDeck({
     function onWheel(e: WheelEvent) {
       const target = e.target as Element
       const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY)
-      if (target.closest('.deck-tweaks') || (sideways && target.closest('.case-deck-thumbs'))) return
+      if (target.closest('.deck-tweaks')) return
 
       const now = performance.now()
       if (now - lastEvent > WHEEL_GESTURE_GAP) {
@@ -364,17 +364,40 @@ export default function CaseDeck({
           <span aria-hidden="true">←</span>
         </button>
 
-        <ol className="case-deck-thumbs">
+        <ol
+          className="case-deck-thumbs"
+          style={{
+            ['--up-start' as string]: `max(30cqw, calc(${Math.max(index - 1, 0)} * var(--thumb-step) + var(--thumb-w) + 32px))`,
+          }}
+        >
           {cards.map((card, i) => {
             const image = card.kind === 'slide' ? card.slide.image : project.screenshot
+            const offset = i - index
+            const state = offset < 0 ? 'past' : offset === 0 ? 'current' : 'next'
+            // Past cards pile from the left edge and upcoming ones fan out to the
+            // right, the nearest card on top of each, so every label stays in view
+            const x =
+              state === 'past'
+                ? `calc(${i} * var(--thumb-step))`
+                : `calc(var(--up-start) + ${offset - 1} * var(--thumb-step))`
+            const z = state === 'past' ? i + 1 : state === 'current' ? total + 2 : total + 1 - offset
             return (
-              <li key={i} style={{ ['--fan' as string]: `${FAN[i % FAN.length]}deg` }}>
+              <li
+                key={i}
+                data-state={state}
+                style={{
+                  ['--x' as string]: x,
+                  ['--fan' as string]: `${FAN[i % FAN.length]}deg`,
+                  zIndex: z,
+                }}
+              >
                 <button
                   type="button"
                   className="case-deck-thumb"
                   onClick={() => goTo(i)}
                   aria-current={i === index ? 'true' : undefined}
                   aria-label={`Card ${i + 1}: ${cardLabel(card)}`}
+                  tabIndex={state === 'current' ? -1 : undefined}
                 >
                   {image && <img src={thumbSrc(image.src)} alt="" loading="lazy" decoding="async" />}
                   <span className="case-deck-thumb-label" aria-hidden="true">

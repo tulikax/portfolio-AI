@@ -708,10 +708,6 @@ body .pocket--static * {
   cursor: default;
 }
 
-/**
- * A fixed slot shorter than the thumbnails, so the row is cut by the bottom of
- * the screen and reads as more cards waiting below rather than a toolbar.
- */
 /* The end padding keeps the next button clear of the fixed theme toggle */
 .case-deck-pager {
   flex: 0 0 var(--deck-thumbs-peek);
@@ -721,31 +717,41 @@ body .pocket--static * {
   padding-inline-end: 56px;
 }
 
+/**
+ * A slot shorter than the thumbnails, so the row is cut by the bottom of the
+ * screen and reads as cards waiting below rather than a toolbar. Each card is
+ * placed absolutely from `--x`, which the deck works out per card: past cards
+ * pile from the left edge, upcoming ones fan out from `--up-start`. Clipped
+ * sideways only — the fan is meant to run off the right edge.
+ */
 .case-deck-thumbs {
+  --thumb-w: clamp(160px, 15vw, 230px);
+  --thumb-step: clamp(60px, 6vw, 88px);
+
+  position: relative;
   flex: 1;
   min-width: 0;
-  display: flex;
-  justify-content: safe center;
   margin: 0;
-  padding: 18px 6px 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
+  padding: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  container-type: inline-size;
   list-style: none;
 }
 
 .case-deck-thumbs li {
-  flex: 0 0 auto;
-}
-
-.case-deck-thumbs li + li {
-  margin-left: -18px;
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: var(--thumb-w);
+  transform: translateX(var(--x));
+  transition: transform var(--deck-open, 0.55s) var(--ease-out);
 }
 
 .case-deck-thumb {
   position: relative;
   display: block;
-  width: clamp(150px, 13vw, 210px);
+  width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   padding: 0;
@@ -757,17 +763,30 @@ body .pocket--static * {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  opacity: 0.78;
   /*
-   * Hinged at the bottom edge, which sits below the fold, so opening reads as
-   * a lid lifting out of the row. Every state lists the same transform
-   * functions in the same order so the browser can interpolate between them.
+   * Hinged at the bottom edge, which sits below the fold, so the current card
+   * reads as a lid opening up out of the row. Every state lists the same
+   * transform functions in the same order so the browser can interpolate.
    */
   transform-origin: bottom center;
-  transform: perspective(700px) translate(var(--shift, 0px), 0) rotate(var(--fan)) rotateX(0deg) scale(1);
+  transform: perspective(700px) translateY(0px) rotate(var(--fan)) rotateX(0deg) scale(1);
   transition:
-    transform var(--duration-layout) var(--ease-out),
-    opacity var(--duration-hover) var(--ease-out);
+    transform var(--deck-open, 0.55s) var(--ease-out),
+    opacity var(--deck-open, 0.55s) var(--ease-out),
+    background-color var(--deck-open, 0.55s) var(--ease-out);
+}
+
+/* Cards already seen lie flat and plain on the left pile */
+[data-state='past'] > .case-deck-thumb {
+  background: var(--color-surface-raised);
+  transform: perspective(700px) translateY(0px) rotate(0deg) rotateX(0deg) scale(1);
+}
+
+/* The current card has lifted out of the row to become the main card */
+[data-state='current'] > .case-deck-thumb {
+  opacity: 0;
+  pointer-events: none;
+  transform: perspective(700px) translateY(-36px) rotate(0deg) rotateX(-28deg) scale(1.06);
 }
 
 .case-deck-thumb img {
@@ -803,31 +822,17 @@ body .pocket--static * {
 }
 
 /*
- * The selector starting to match is what restarts the animation, so the
- * thumbnail opens afresh every time its card comes to the front. Timed off
- * the main card's enter duration, which the deck sets as --deck-open.
+ * Upcoming cards carry their label in the top-right corner, which is the strip
+ * left showing when the next card tucks under from the right.
  */
-.case-deck-thumb[aria-current='true'] {
-  z-index: 1;
-  opacity: 1;
-  transform: perspective(700px) translate(0px, -12px) rotate(0deg) rotateX(0deg) scale(1.06);
-  animation: case-deck-thumb-open var(--deck-open, 0.55s) var(--ease-out) both;
+[data-state='next'] .case-deck-thumb-label,
+[data-state='current'] .case-deck-thumb-label {
+  align-items: flex-end;
+  text-align: right;
 }
 
-@keyframes case-deck-thumb-open {
-  from {
-    opacity: 0.78;
-    transform: perspective(700px) translate(0px, 6px) rotate(var(--fan)) rotateX(68deg) scale(0.98);
-  }
-}
-
-/* The neighbours step aside to make room for the open card */
-.case-deck-thumbs li:has(+ li > [aria-current='true']) > .case-deck-thumb {
-  --shift: -14px;
-}
-
-.case-deck-thumbs li:has(> [aria-current='true']) + li > .case-deck-thumb {
-  --shift: 14px;
+[data-state='past'] .case-deck-thumb-label {
+  background: linear-gradient(var(--color-surface-raised) 45%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -835,20 +840,22 @@ body .pocket--static * {
     border-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
   }
 
-  .case-deck-thumb:not([aria-current='true']):hover {
-    opacity: 1;
-    transform: perspective(700px) translate(var(--shift, 0px), -6px) rotate(calc(var(--fan) * 0.5)) rotateX(0deg)
-      scale(1);
+  [data-state='next'] > .case-deck-thumb:hover {
+    transform: perspective(700px) translateY(-8px) rotate(calc(var(--fan) * 0.5)) rotateX(0deg) scale(1);
+  }
+
+  [data-state='past'] > .case-deck-thumb:hover {
+    transform: perspective(700px) translateY(-8px) rotate(0deg) rotateX(0deg) scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .case-deck-thumb {
-    transition: opacity var(--duration-hover) var(--ease-out);
+  .case-deck-thumbs li {
+    transition: none;
   }
 
-  .case-deck-thumb[aria-current='true'] {
-    animation: none;
+  .case-deck-thumb {
+    transition: opacity var(--duration-hover) var(--ease-out);
   }
 }
 
