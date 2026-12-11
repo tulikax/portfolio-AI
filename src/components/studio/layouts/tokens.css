@@ -101,7 +101,6 @@
   --space-deck-x: clamp(12px, 1.6vw, 24px);
   --space-deck-face-pad: clamp(14px, 2vw, 24px);
   --deck-thumbs-peek: clamp(84px, 12vh, 112px);
-  --deck-step: 70svh;
   --radius-thumb: 12px;
   --hero-aspect: 16 / 8;
   --hero-aspect-compact: 4 / 3;
@@ -429,19 +428,10 @@ body .pocket--static * {
  * edge, and a flung card must not widen the page, but neither should make a
  * scroll container.
  */
-/* One screen, plus one step of scroll for every card after the first */
-.case-scroll {
-  position: relative;
-  height: calc(100svh + (var(--deck-cards) - 1) * var(--deck-step));
-}
-
 .case-full {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
   height: 100svh;
-  min-height: 560px;
   overflow: clip;
 }
 

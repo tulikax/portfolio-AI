@@ -17,6 +17,10 @@ import useDeckTweaks, { type DeckTweaks as Tweaks } from './useDeckTweaks'
 const SWIPE_VELOCITY = 400
 /** A slow drag has to travel this far to count, in px. */
 const SWIPE_DISTANCE = 110
+/** Wheel travel that counts as a deliberate scroll, in px. */
+const WHEEL_DISTANCE = 40
+/** A pause this long between wheel events ends a gesture, in ms. */
+const WHEEL_GESTURE_GAP = 180
 
 /** Alternating rest angles for the thumbnail fan, in degrees. */
 const FAN = [-4, 3, -2, 4, -3, 2]
@@ -199,11 +203,8 @@ function CardFace({
  * its text in the left third, and every card waiting in a fanned row that
  * peeks up from the bottom of the screen.
  *
- * The page's own scroll drives it: the screen is pinned inside a section one
- * step taller per card, and the card shown is whichever step the reader has
- * scrolled to. Swipe, the buttons, the arrow keys and the thumbnails move the
- * scroll position rather than the card, so scroll stays the single source of
- * truth and the two can never disagree.
+ * The page itself never scrolls. A scroll gesture — wheel, trackpad, or a
+ * vertical swipe on touch — changes the card instead, one card per gesture.
  */
 export default function CaseDeck({
   project,
@@ -228,51 +229,72 @@ export default function CaseDeck({
   const [params] = useSearchParams()
   const showTweaks = import.meta.env.DEV || params.has('tweak')
 
-  const scrollRef = useRef<HTMLDivElement>(null)
   const [[index, dir], setPosition] = useState<[number, number]>([0, 1])
 
-  const show = useCallback((target: number) => {
-    setPosition((current) => (current[0] === target ? current : [target, target > current[0] ? 1 : -1]))
-  }, [])
-
-  /** Pixels of scroll per card, and where the section starts on the page. */
-  const measure = useCallback(() => {
-    const el = scrollRef.current
-    if (!el || total < 2) return null
-    return {
-      step: (el.offsetHeight - window.innerHeight) / (total - 1),
-      top: el.getBoundingClientRect().top + window.scrollY,
-    }
-  }, [total])
-
-  useEffect(() => {
-    function sync() {
-      const m = measure()
-      if (!m || m.step <= 0) return
-      show(Math.min(total - 1, Math.max(0, Math.round((window.scrollY - m.top) / m.step))))
-    }
-
-    sync()
-    window.addEventListener('scroll', sync, { passive: true })
-    window.addEventListener('resize', sync)
-    return () => {
-      window.removeEventListener('scroll', sync)
-      window.removeEventListener('resize', sync)
-    }
-  }, [measure, show, total])
+  /** Steps relative to whatever card is showing when the update lands. */
+  const step = useCallback(
+    (delta: number) => {
+      setPosition((current) => {
+        const target = Math.min(total - 1, Math.max(0, current[0] + delta))
+        return target === current[0] ? current : [target, delta > 0 ? 1 : -1]
+      })
+    },
+    [total],
+  )
 
   function goTo(target: number) {
     const clamped = Math.min(total - 1, Math.max(0, target))
-    if (clamped === index) return
-    show(clamped)
-    const m = measure()
-    // Instant: a smooth scroll would pass through every card in between
-    if (m) window.scrollTo({ top: m.top + clamped * m.step, behavior: 'instant' })
+    if (clamped !== index) setPosition([clamped, clamped > index ? 1 : -1])
+  }
+
+  /**
+   * A trackpad keeps firing wheel events for a second or more after the fingers
+   * lift, so a gesture is only finished once the events have stopped for a
+   * moment — otherwise one swipe would flick through several cards.
+   */
+  useEffect(() => {
+    let travelled = 0
+    let lastEvent = 0
+    let spent = false
+
+    function onWheel(e: WheelEvent) {
+      const target = e.target as Element
+      const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY)
+      if (target.closest('.deck-tweaks') || (sideways && target.closest('.case-deck-thumbs'))) return
+
+      const now = performance.now()
+      if (now - lastEvent > WHEEL_GESTURE_GAP) {
+        spent = false
+        travelled = 0
+      }
+      lastEvent = now
+      if (spent) return
+
+      travelled += sideways ? e.deltaX : e.deltaY
+      if (Math.abs(travelled) < WHEEL_DISTANCE) return
+      step(travelled > 0 ? 1 : -1)
+      spent = true
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: true })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [step])
+
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+
+  /** Vertical swipes only; a sideways one is the card's own drag. */
+  function handleTouchEnd(e: React.TouchEvent) {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start) return
+    const dx = start.x - e.changedTouches[0].clientX
+    const dy = start.y - e.changedTouches[0].clientY
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > SWIPE_DISTANCE / 2) step(dy > 0 ? 1 : -1)
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'ArrowLeft') goTo(index - 1)
-    else if (e.key === 'ArrowRight') goTo(index + 1)
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') step(-1)
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') step(1)
     else return
     e.preventDefault()
   }
@@ -289,6 +311,8 @@ export default function CaseDeck({
       aria-label={`${project.company} case study`}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
+      onTouchStart={(e) => (touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchEnd={handleTouchEnd}
     >
       <div className="case-deck-bar">
         <div className="case-deck-bar-start">{back}</div>
@@ -374,14 +398,12 @@ export default function CaseDeck({
   )
 
   return (
-    <div ref={scrollRef} className="case-scroll" style={{ ['--deck-cards' as string]: String(total) }}>
-      <div className="case-full">
-        {header}
-        <main className="case-full-main">
-          {heading}
-          {deck}
-        </main>
-      </div>
+    <div className="case-full">
+      {header}
+      <main className="case-full-main">
+        {heading}
+        {deck}
+      </main>
 
       {showTweaks && (
         <DeckTweaks

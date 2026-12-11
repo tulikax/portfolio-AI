@@ -130,6 +130,12 @@ body[data-studio-theme='dark'] .studio-arrow:not(:disabled):hover {
   color: #fff;
 }
 
+/* A case study is exactly one screen; scroll gestures change the card instead */
+body:has(.case-full) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* On a case study the deck's thumbnail row owns the bottom centre */
 .studio:has(.case-full) .layout-switcher {
   left: auto;

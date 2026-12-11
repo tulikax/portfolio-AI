@@ -128,8 +128,6 @@ export default function CasePage({ slug }: { slug: string }) {
         back={<BackLink slug={project.slug} />}
         next={<NextProject slug={slug} />}
       />
-
-      <SiteFooter />
     </div>
   )
 }
