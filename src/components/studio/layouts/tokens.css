@@ -101,6 +101,7 @@
   --space-deck-x: clamp(12px, 1.6vw, 24px);
   --space-deck-face-pad: clamp(14px, 2vw, 24px);
   --deck-thumbs-peek: clamp(84px, 12vh, 112px);
+  --deck-step: 70svh;
   --radius-thumb: 12px;
   --hero-aspect: 16 / 8;
   --hero-aspect-compact: 4 / 3;
@@ -428,7 +429,15 @@ body .pocket--static * {
  * edge, and a flung card must not widen the page, but neither should make a
  * scroll container.
  */
+/* One screen, plus one step of scroll for every card after the first */
+.case-scroll {
+  position: relative;
+  height: calc(100svh + (var(--deck-cards) - 1) * var(--deck-step));
+}
+
 .case-full {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   height: 100svh;
@@ -613,9 +622,11 @@ body .pocket--static * {
   perspective: 1800px;
 }
 
+/* Past a quarter turn a card shows nothing, rather than its own face mirrored */
 .case-deck-card {
   position: absolute;
   inset: 0;
+  backface-visibility: hidden;
 }
 
 .case-deck-face {
@@ -896,6 +907,152 @@ body .pocket--static * {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+
+/* ── Deck tweak panel ─────────────────────────────────────────────────────── */
+
+/* Stacked above the theme toggle, which owns the bottom-right corner */
+.deck-tweaks {
+  position: fixed;
+  right: 20px;
+  bottom: 72px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.deck-tweaks-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 8px 28px rgb(15 20 30 / 0.16);
+  cursor: pointer;
+}
+
+.deck-tweaks-toggle[aria-expanded='true'] {
+  background: var(--color-pill);
+  color: var(--color-pill-ink);
+}
+
+.deck-tweaks-panel {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: min(70svh, 620px);
+  border-radius: 18px;
+  background: var(--color-surface-raised);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    var(--shadow-sheet);
+  font-size: 12px;
+  transform-origin: bottom right;
+  animation: deck-tweaks-in var(--duration-sheet) var(--ease-out);
+}
+
+@keyframes deck-tweaks-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+.deck-tweaks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.deck-tweaks-head button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.deck-tweaks-body {
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.deck-tweaks-body fieldset {
+  margin: 0;
+  padding: 8px 0 10px;
+  border: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.deck-tweaks-body legend {
+  padding: 8px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.deck-tweaks-row {
+  display: grid;
+  grid-template-columns: 84px 1fr 52px;
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px;
+}
+
+.deck-tweaks-row input {
+  width: 100%;
+  accent-color: var(--color-ink);
+}
+
+.deck-tweaks-row output {
+  text-align: right;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-tweaks-actions {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.deck-tweaks-actions button {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.deck-tweaks-actions button:first-child {
+  border-color: transparent;
+  background: var(--color-pill);
+  color: var(--color-pill-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-tweaks-panel {
+    animation-name: none;
+  }
 }
 
 /* Tinted with the next project's colour, so it previews where it goes */

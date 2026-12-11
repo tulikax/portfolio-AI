@@ -120,18 +120,14 @@ export default function CasePage({ slug }: { slug: string }) {
 
   return (
     <div className="studio-alt">
-      <div className="case-full">
-        <SiteHeader />
-        <main className="case-full-main">
-          <CaseHeading project={project} />
-          <CaseDeck
-            key={project.slug}
-            project={project}
-            back={<BackLink slug={project.slug} />}
-            next={<NextProject slug={slug} />}
-          />
-        </main>
-      </div>
+      <CaseDeck
+        key={project.slug}
+        project={project}
+        header={<SiteHeader />}
+        heading={<CaseHeading project={project} />}
+        back={<BackLink slug={project.slug} />}
+        next={<NextProject slug={slug} />}
+      />
 
       <SiteFooter />
     </div>
