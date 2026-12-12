@@ -49,7 +49,7 @@ function CaseHeading({ project }: { project: ReturnType<typeof getProject> & obj
 
   return (
     <h1 ref={headingRef} tabIndex={-1} className="studio-alt-sr">
-      {project.company}: {project.headline}
+      {project.company}: {project.caseStudy.headline ?? project.headline}
     </h1>
   )
 }

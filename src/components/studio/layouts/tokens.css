@@ -682,6 +682,37 @@ body .pocket--static * {
   text-align: center;
 }
 
+/* Dashed so it reads as a gap still to fill, never as a finished panel */
+.case-deck-pending {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1.5px dashed color-mix(in oklab, var(--color-ink) 28%, transparent);
+  border-radius: var(--radius-shot);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.case-deck-pending p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.case-deck-pending ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
 /*
  * A diagram in place of a screenshot. Drawn from the card's tint, so the
  * highlight reads as the card's colour turned up rather than a new accent.

@@ -92,7 +92,7 @@ function IntroFace({ project }: { project: Project }) {
         {project.company}, {project.when.toLowerCase()}
       </p>
       <p className="case-deck-intro-headline" aria-hidden="true">
-        {project.headline}
+        {project.caseStudy.headline ?? project.headline}
       </p>
 
       {project.tags.length > 0 && (
@@ -148,6 +148,15 @@ function SlideFace({ slide, number }: { slide: CaseSlide; number: number }) {
       <div className="case-deck-media">
         {slide.visual ? (
           <CaseVisual visual={slide.visual} />
+        ) : slide.pending ? (
+          <div className="case-deck-pending">
+            <p>{slide.pending.note}</p>
+            <ul>
+              {slide.pending.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         ) : slide.image ? (
           <img src={slide.image.src} alt={slide.image.alt} draggable={false} decoding="async" />
         ) : (

@@ -30,8 +30,11 @@ export type CaseStudy = {
   slides?: CaseSlide[]
   /** Images for the derived deck, in card order. A card past the end has none. */
   gallery?: CaseImage[]
-  /** Background cards for the derived deck, shown between the overview and the product */
-  context?: CaseSlide[]
+  /**
+   * Replaces the project headline on the case study only, leaving the home
+   * page tiles and the short version on the project-wide one.
+   */
+  headline?: string
 }
 
 export type CaseImage = { src: string; alt: string }
@@ -80,6 +83,8 @@ export type CaseSlide = {
   body?: string
   image?: CaseImage
   visual?: CaseVisual
+  /** A marked gap where screenshots are still to come, listing what goes there */
+  pending?: { note: string; items: string[] }
   stats?: CaseStudy['impact']
 }
 
@@ -124,7 +129,7 @@ export const PROJECTS: Project[] = [
       product:
         'A real estate investment platform where investors upload, filter and analyse property locations and portfolios on a map.',
       details: [
-        { value: 'Web platform: maps and portfolio views', label: 'surface' },
+        { value: 'Underwriting platform: comparable properties', label: 'surface' },
         { value: 'Senior product designer', label: 'role' },
         { value: 'Solo designer working with product and engineering', label: 'team' },
         { value: 'UX audit, information architecture, session replay analysis, microcopy', label: 'scope' },
@@ -159,14 +164,9 @@ export const PROJECTS: Project[] = [
           body: 'Made directly in the codebase in my first three months',
         },
       ],
-      gallery: [
-        { src: MID_PLATFORM.compsLight, alt: 'DoorFeed comparables, restructured around the map' },
-        { src: OLD_PLATFORM.posthog, alt: 'A PostHog session review, with rage clicks gathered around comparables' },
-        { src: MID_PLATFORM.compsDark, alt: 'The single filter-driven comparables view, in dark mode' },
-        { src: MID_PLATFORM.businessPlan, alt: 'The business plan view, built on the same pattern' },
-        { src: MID_PLATFORM.navBar, alt: 'Navigation consolidated into a single grouped dropdown' },
-      ],
-      context: [
+      headline:
+        'Every property valuation rests on a list of similar properties somebody chose. I redesigned how that list gets built, so the choosing can be shown rather than trusted.',
+      slides: [
         {
           label: 'Context',
           title: 'What DoorFeed does, and who it’s for',
@@ -200,10 +200,10 @@ export const PROJECTS: Project[] = [
             audience: {
               label: 'Who feels it',
               people: [
-                { title: 'Acquisitions', body: 'Screens 70 assets instead of 12' },
-                { title: 'Institutional investor', body: 'Can show where the number came from' },
-                { title: 'Developer', body: 'Tests a scheme without a modelling week' },
-                { title: 'Asset manager', body: 'Rent reviews stop being a manual sweep' },
+                { title: 'Acquisitions', body: 'Screening a long list down to a few' },
+                { title: 'Investor', body: 'Needs a number it can defend' },
+                { title: 'Developer', body: 'Testing a scheme against the market' },
+                { title: 'Asset manager', body: 'Watching rents on what’s owned' },
               ],
             },
             legend: 'Highlighted is what the agents now do',
@@ -212,48 +212,48 @@ export const PROJECTS: Project[] = [
         },
         {
           label: 'The flow',
-          title: 'How comps are fetched, and the flow as designed',
-          body: 'Why it breaks: the selection logic never leaves the analyst’s head, nothing is versioned, and a re-run is a re-do. Two analysts given the same asset produce two different comp sets and neither can say why.',
+          title: 'How it was done, and what that cost',
+          body: 'Nothing is kept on the way through. The reasons stay with the analyst; the spreadsheet keeps only the result. The reading-and-judging step repeats once per result, so a wider, more careful search is literally a longer afternoon — the tool punishes thoroughness. And because changing your mind means redoing all of it, the first answer tends to become the final one.',
           visual: {
             kind: 'flow',
             today: {
-              caption: 'Retrieval platform — how comps are fetched today',
+              caption: 'By hand — doesn’t look right? Everything after the search box happens again',
               steps: [
-                { title: 'Set the search', body: 'Radius, type, size, rooms' },
-                { title: 'A population comes', body: 'back — unranked' },
-                { title: 'Analyst picks', body: 'By eye, by experience' },
-                { title: 'Export to Excel', body: 'The set leaves the system' },
-                { title: 'Value it there', body: 'In someone’s workbook' },
+                { title: 'Set the search', body: 'Area, size, type' },
+                { title: 'A long list returns', body: 'In no particular order' },
+                { title: 'Read and judge each', body: 'One at a time' },
+                { title: 'Copy into Excel', body: 'The list leaves the tool' },
+                { title: 'Value it there', body: 'In a private spreadsheet' },
               ],
             },
             designed: {
-              caption: 'Agentic platform — the flow as designed',
+              caption: 'Comp sets — the flow as designed',
               launch: {
-                title: 'Phase 1 — Launch',
-                body: 'Every type relevant to the asset runs at once. Chat is disabled.',
+                title: '1 · It runs itself',
+                body: 'Every relevant set, from asset creation.',
                 checks: [
-                  { label: 'Existing assets — ready', status: 'ready' },
-                  { label: 'Transactions — ready', status: 'ready' },
-                  { label: 'Rental PRS — running', status: 'running' },
-                  { label: 'New builds — failed, reason shown, not blocking', status: 'failed' },
+                  { label: 'Rental listings — 5 of 486 kept', status: 'ready' },
+                  { label: 'Sales listings — 342 matched, scoring', status: 'running' },
+                  { label: 'Transactions — 418 matched, scoring', status: 'running' },
+                  { label: 'New-build sales — none in range', status: 'failed' },
                 ],
               },
               review: {
-                title: 'Phase 2 — Review',
-                body: 'One gate for all types, not one per type. Filters read-only, with a reason under every field.',
-                quote: '“Happy with these 33?”',
+                title: '2 · You read the set',
+                body: 'Each row scored, each row carrying the reason it was kept or dropped.',
+                quote: '“418 → 41 scored and ranked”',
               },
               refine: {
-                title: 'Phase 3 — Refinement',
-                body: 'Pick which types to rework. Free text describes the change. One type at a time.',
+                title: '3 · You intervene',
+                body: 'Change a filter and it re-runs, or tick rows out by hand. Not the same.',
               },
               output: {
-                title: 'Phase 4 — Output and lock',
-                body: 'Export to Excel. Lock the session — once locked it takes no further messages, so the set behind a valuation is fixed.',
+                title: '4 · Save the selection',
+                body: 'It becomes a named version — when it ran, who ran it — and the valuation downstream follows that version.',
               },
-              yes: 'Yes',
-              no: 'No',
-              loop: 'the “why” is carried back as context, not discarded',
+              yes: 'Happy',
+              no: 'Not yet',
+              loop: 'filters re-run · hand picks don’t',
             },
           },
         },
@@ -272,6 +272,64 @@ export const PROJECTS: Project[] = [
               { cells: ['Re-scores without changing filters', 'Score only', 'Unresolved — flagged, not decided'], open: true },
             ],
           },
+        },
+        {
+          label: 'Product',
+          title: 'What the platform is, and who sits in front of it',
+          body: 'DoorFeed underwrites residential property investment in France and the UK. Market data goes in — public transaction records, listings, planning data, the documents attached to a deal. What comes out is the paperwork an investment decision needs: a set of comparables, a valuation, a business plan, a memo for the committee. This case study is one piece of that: finding the comparables.',
+          image: { src: MID_PLATFORM.compsLight, alt: 'DoorFeed comparables, set out around the map' },
+        },
+        {
+          label: 'Problem',
+          title: 'Two analysts, one building, two different answers',
+          body: 'Picking comparables is a judgement call. Give two analysts the same building and they hand back two different lists. Both defensible. Neither reconstructable six weeks later when the committee asks why this one and not that one. The slowness was the complaint. The unexplainability was the problem.',
+          image: {
+            src: OLD_PLATFORM.posthog,
+            alt: 'A PostHog session review, with rage clicks gathered around comparables',
+          },
+        },
+        {
+          label: 'Solution',
+          title: 'Comp sets, not one list',
+          body: 'A residential block isn’t compared against one kind of evidence. Rental listings say what it earns; sales listings say what’s being asked nearby; recorded transactions say what was actually paid; new-build stock says what the top of the market looks like. Each is a comp set with its own search, its own list and its own history — and every search parameter resolves from a playbook, labelled with where its value came from.',
+          image: { src: MID_PLATFORM.compsDark, alt: 'The comparables view, in dark mode' },
+        },
+        {
+          label: 'Result',
+          title: 'The screens, and what each one is arguing',
+          body: 'Screens from the product. The subject is a real multi-unit building — 8 Rue de Lobau, Paris 4e — with real market data behind every figure.',
+          pending: {
+            note: 'Product screens to come',
+            items: [
+              '7.1 The run',
+              '7.2 Reading a set',
+              '7.3 Your judgement, on the record',
+              '7.4 Where the defaults come from',
+              '7.5 What a re-run costs',
+            ],
+          },
+        },
+        {
+          label: 'Impact',
+          title: 'What changed, and what’s still open',
+          body: 'The list behind a valuation can now be read back: what was kept out of what was found, why each row survived, which rule dropped the rest, which values came from the playbook and which were overridden, who saved it and when. That was the brief.',
+          stats: [
+            {
+              figure: 'Next',
+              title: 'Carrying hand picks through a re-run',
+              body: 'Warning someone their judgement is about to be discarded isn’t as good as keeping it.',
+            },
+            {
+              figure: 'Gap',
+              title: 'Comparing versions',
+              body: 'When two analysts run the same set differently, nothing yet answers “what’s different”.',
+            },
+            {
+              figure: 'Untested',
+              title: 'Playbook inheritance',
+              body: 'Whether anyone can predict what an asset-level override does to next month’s runs.',
+            },
+          ],
         },
       ],
     },
@@ -478,8 +536,7 @@ export function getProject(slug: string): Project | undefined {
  * The cards for a project's case study deck.
  *
  * Until a project has hand-written `slides`, the deck is the case study it
- * already had, in reading order: any context cards, then product, problem,
- * solution, result, impact.
+ * already had, in reading order: product, problem, solution, result, impact.
  */
 export function getSlides(project: Project): CaseSlide[] {
   const { caseStudy } = project
@@ -495,10 +552,7 @@ export function getSlides(project: Project): CaseSlide[] {
     },
   ]
 
-  return [
-    ...(caseStudy.context ?? []),
-    ...derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i] })),
-  ]
+  return derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i] }))
 }
 
 /** DoorFeed → SigTech → Deloitte → Brushh → back to DoorFeed. */
