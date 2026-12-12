@@ -30,9 +30,48 @@ export type CaseStudy = {
   slides?: CaseSlide[]
   /** Images for the derived deck, in card order. A card past the end has none. */
   gallery?: CaseImage[]
+  /** Background cards for the derived deck, shown between the overview and the product */
+  context?: CaseSlide[]
 }
 
 export type CaseImage = { src: string; alt: string }
+
+type CasePhase = { title: string; body: string }
+
+/** A diagram drawn in place of a screenshot, for a card whose point is a structure */
+export type CaseVisual =
+  | {
+      /** Before and after, row by row; `after` is the column that gets highlighted */
+      kind: 'compare'
+      columns: [before: string, after: string]
+      rows: { label: string; before: string; after: string }[]
+      /** The closing row, set larger: what the comparison adds up to */
+      outcome: { label: string; before: string; after: string }
+      audience?: { label: string; people: { title: string; body: string }[] }
+      legend: string
+      note?: string
+    }
+  | {
+      kind: 'flow'
+      today: { caption: string; steps: CasePhase[] }
+      designed: {
+        caption: string
+        launch: CasePhase & { checks: { label: string; status: 'ready' | 'running' | 'failed' }[] }
+        review: CasePhase & { quote: string }
+        refine: CasePhase
+        output: CasePhase
+        yes: string
+        no: string
+        loop: string
+      }
+    }
+  | {
+      kind: 'matrix'
+      question: string
+      columns: string[]
+      /** `open` marks a row that is still undecided */
+      rows: { cells: string[]; open?: boolean }[]
+    }
 
 export type CaseSlide = {
   /** Short name, shown on the card and its thumbnail: "Problem" */
@@ -40,6 +79,7 @@ export type CaseSlide = {
   title: string
   body?: string
   image?: CaseImage
+  visual?: CaseVisual
   stats?: CaseStudy['impact']
 }
 
@@ -125,6 +165,114 @@ export const PROJECTS: Project[] = [
         { src: MID_PLATFORM.compsDark, alt: 'The single filter-driven comparables view, in dark mode' },
         { src: MID_PLATFORM.businessPlan, alt: 'The business plan view, built on the same pattern' },
         { src: MID_PLATFORM.navBar, alt: 'Navigation consolidated into a single grouped dropdown' },
+      ],
+      context: [
+        {
+          label: 'Context',
+          title: 'What DoorFeed does, and who it’s for',
+          body: 'The same four jobs, before and after the rebuild. The last row is the product.',
+          visual: {
+            kind: 'compare',
+            columns: ['Retrieval platform', 'Agentic platform'],
+            rows: [
+              {
+                label: 'Finding comps',
+                before: 'Analyst searches, exports, filters by hand',
+                after: 'Agent proposes a set; analyst refines it in chat',
+              },
+              {
+                label: 'Valuing',
+                before: 'Method lives in whoever built the model',
+                after: 'Method lives in the playbook, applied every run',
+              },
+              {
+                label: 'Deal documents',
+                before: 'A folder of PDFs somebody has to read',
+                after: 'Searchable; answers come back cited to the page',
+              },
+              {
+                label: 'The memo',
+                before: 'Rebuilt in Word, deal after deal',
+                after: 'Drafted from the session, exported to the house template',
+              },
+            ],
+            outcome: { label: 'So the analyst’s job is', before: 'Doing the retrieval', after: 'Judging the retrieval' },
+            audience: {
+              label: 'Who feels it',
+              people: [
+                { title: 'Acquisitions', body: 'Screens 70 assets instead of 12' },
+                { title: 'Institutional investor', body: 'Can show where the number came from' },
+                { title: 'Developer', body: 'Tests a scheme without a modelling week' },
+                { title: 'Asset manager', body: 'Rent reviews stop being a manual sweep' },
+              ],
+            },
+            legend: 'Highlighted is what the agents now do',
+            note: 'France and the UK',
+          },
+        },
+        {
+          label: 'The flow',
+          title: 'How comps are fetched, and the flow as designed',
+          body: 'Why it breaks: the selection logic never leaves the analyst’s head, nothing is versioned, and a re-run is a re-do. Two analysts given the same asset produce two different comp sets and neither can say why.',
+          visual: {
+            kind: 'flow',
+            today: {
+              caption: 'Retrieval platform — how comps are fetched today',
+              steps: [
+                { title: 'Set the search', body: 'Radius, type, size, rooms' },
+                { title: 'A population comes', body: 'back — unranked' },
+                { title: 'Analyst picks', body: 'By eye, by experience' },
+                { title: 'Export to Excel', body: 'The set leaves the system' },
+                { title: 'Value it there', body: 'In someone’s workbook' },
+              ],
+            },
+            designed: {
+              caption: 'Agentic platform — the flow as designed',
+              launch: {
+                title: 'Phase 1 — Launch',
+                body: 'Every type relevant to the asset runs at once. Chat is disabled.',
+                checks: [
+                  { label: 'Existing assets — ready', status: 'ready' },
+                  { label: 'Transactions — ready', status: 'ready' },
+                  { label: 'Rental PRS — running', status: 'running' },
+                  { label: 'New builds — failed, reason shown, not blocking', status: 'failed' },
+                ],
+              },
+              review: {
+                title: 'Phase 2 — Review',
+                body: 'One gate for all types, not one per type. Filters read-only, with a reason under every field.',
+                quote: '“Happy with these 33?”',
+              },
+              refine: {
+                title: 'Phase 3 — Refinement',
+                body: 'Pick which types to rework. Free text describes the change. One type at a time.',
+              },
+              output: {
+                title: 'Phase 4 — Output and lock',
+                body: 'Export to Excel. Lock the session — once locked it takes no further messages, so the set behind a valuation is fixed.',
+              },
+              yes: 'Yes',
+              no: 'No',
+              loop: 'the “why” is carried back as context, not discarded',
+            },
+          },
+        },
+        {
+          label: 'Decision',
+          title: 'The decision that unlocked the rest',
+          body: 'Most of the early argument about this flow was really four separate feature debates — manual editing, changing filters, refreshing, re-scoring — each being discussed on its own terms. They collapse into one question once you ask it properly.',
+          visual: {
+            kind: 'matrix',
+            question: 'Which stage of the pipeline does this action re-execute?',
+            columns: ['What the analyst does', 'What re-executes', 'What happens to the version'],
+            rows: [
+              { cells: ['Edits the parameters', 'Fetch, then score', 'New version — a fork'] },
+              { cells: ['Edits the selection (include / exclude)', 'Nothing', 'Mutates the current version in place'] },
+              { cells: ['Refreshes', 'Fetch, then score — same filters, fresh data', 'New version'] },
+              { cells: ['Re-scores without changing filters', 'Score only', 'Unresolved — flagged, not decided'], open: true },
+            ],
+          },
+        },
       ],
     },
   },
@@ -330,7 +478,8 @@ export function getProject(slug: string): Project | undefined {
  * The cards for a project's case study deck.
  *
  * Until a project has hand-written `slides`, the deck is the case study it
- * already had, in reading order: product, problem, solution, result, impact.
+ * already had, in reading order: any context cards, then product, problem,
+ * solution, result, impact.
  */
 export function getSlides(project: Project): CaseSlide[] {
   const { caseStudy } = project
@@ -346,7 +495,10 @@ export function getSlides(project: Project): CaseSlide[] {
     },
   ]
 
-  return derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i] }))
+  return [
+    ...(caseStudy.context ?? []),
+    ...derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i] })),
+  ]
 }
 
 /** DoorFeed → SigTech → Deloitte → Brushh → back to DoorFeed. */

@@ -10,6 +10,7 @@ import {
   type Variants,
 } from 'framer-motion'
 import { getSlides, type CaseSlide, type Project } from '../data'
+import CaseVisual from './CaseVisual'
 import DeckTweaks from './DeckTweaks'
 import useDeckTweaks, { type DeckTweaks as Tweaks } from './useDeckTweaks'
 
@@ -145,7 +146,9 @@ function SlideFace({ slide, number }: { slide: CaseSlide; number: number }) {
       </div>
 
       <div className="case-deck-media">
-        {slide.image ? (
+        {slide.visual ? (
+          <CaseVisual visual={slide.visual} />
+        ) : slide.image ? (
           <img src={slide.image.src} alt={slide.image.alt} draggable={false} decoding="async" />
         ) : (
           <span className="case-deck-media-title" aria-hidden="true">

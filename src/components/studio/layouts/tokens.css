@@ -682,6 +682,388 @@ body .pocket--static * {
   text-align: center;
 }
 
+/*
+ * A diagram in place of a screenshot. Drawn from the card's tint, so the
+ * highlight reads as the card's colour turned up rather than a new accent.
+ * The tints are nearly grey, so mixing toward ink only muddies them; the hue
+ * is kept and the lightness and chroma are set outright instead.
+ */
+.case-visual {
+  --accent: oklch(from var(--tint) 0.44 calc(c * 4) h);
+  --accent-fill: oklch(from var(--tint) 0.92 calc(c * 1.6) h);
+
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.2vh, 24px);
+  overflow: auto;
+  padding: clamp(16px, 2.2vw, 32px);
+  border-radius: var(--radius-shot);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-tile-shot);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+body[data-studio-theme='dark'] .case-visual {
+  --accent: oklch(from var(--tint) 0.84 calc(c * 2.5) h);
+  --accent-fill: oklch(from var(--tint) 0.3 calc(c * 1.4) h);
+}
+
+.case-visual-caption {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.case-visual table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.case-compare th,
+.case-compare td {
+  padding: clamp(7px, 1.2vh, 11px) 14px;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.case-compare thead th,
+.case-compare tbody th {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.case-compare tbody th {
+  width: 18%;
+  padding-inline-start: 0;
+}
+
+.case-compare .is-after {
+  background: var(--accent-fill);
+}
+
+.case-compare thead .is-after {
+  border-radius: 10px 10px 0 0;
+  color: var(--accent);
+}
+
+.case-compare-outcome th,
+.case-compare-outcome td {
+  padding-block: 14px 18px;
+  border-bottom: none;
+}
+
+.case-compare-outcome td {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.case-compare-outcome .is-after {
+  border-radius: 0 0 10px 10px;
+}
+
+.case-compare-audience {
+  display: grid;
+  grid-template-columns: 18% minmax(0, 1fr);
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
+}
+
+.case-compare-audience ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+}
+
+.case-compare-audience strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.case-compare-audience span {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.case-compare-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.case-compare-swatch {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-fill);
+}
+
+.case-compare-note {
+  margin-inline-start: 16px;
+}
+
+.case-flow-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-flow-steps li {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.case-flow-steps li + li::before {
+  content: '→';
+  position: absolute;
+  top: 50%;
+  left: -17px;
+  translate: 0 -50%;
+  color: var(--color-muted);
+}
+
+.case-flow-steps strong,
+.case-flow-phase strong {
+  display: block;
+  font-weight: 500;
+}
+
+.case-flow-steps span {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+/* Review sits in the middle column, so refinement can loop up into it from below */
+.case-flow-graph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(0, 1fr);
+  align-items: start;
+}
+
+.case-flow-phase {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  border-radius: 10px;
+  background: var(--accent-fill);
+}
+
+.case-flow-phase strong {
+  color: var(--accent);
+}
+
+.case-flow-phase p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+/* Spans the loop row too, so its height doesn't push the loop down from review */
+.case-flow-phase.is-launch {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+.case-flow-phase.is-review {
+  grid-area: 1 / 3;
+}
+
+.case-flow-phase.is-output {
+  grid-area: 1 / 5;
+}
+
+.case-flow-phase.is-refine {
+  grid-area: 3 / 3;
+}
+
+.case-flow-checks {
+  display: grid;
+  gap: 3px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.case-flow-checks li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  vertical-align: 0.05em;
+}
+
+.case-flow-checks [data-status='ready']::before {
+  background: var(--accent);
+}
+
+.case-flow-checks [data-status='failed']::before {
+  border-style: dashed;
+}
+
+.case-flow-phase .case-flow-quote {
+  margin-top: 8px;
+}
+
+/* A line with its label sat on top and the head drawn on the end */
+.case-flow-arrow {
+  position: relative;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.case-flow-arrow::after {
+  content: '';
+  position: absolute;
+  border: 4.5px solid transparent;
+}
+
+.case-flow-arrow.is-to-review,
+.case-flow-arrow.is-to-output {
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  margin-inline: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--accent);
+}
+
+.case-flow-arrow.is-to-review {
+  grid-area: 1 / 2;
+}
+
+.case-flow-arrow.is-to-output {
+  grid-area: 1 / 4;
+}
+
+.case-flow-arrow.is-to-review::after,
+.case-flow-arrow.is-to-output::after {
+  right: -6px;
+  bottom: -5px;
+  border-right: none;
+  border-left: 6px solid var(--accent);
+}
+
+.case-flow-loop {
+  grid-area: 2 / 3;
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  height: clamp(44px, 7vh, 64px);
+  margin-block: 4px;
+}
+
+.case-flow-arrow.is-down,
+.case-flow-arrow.is-up {
+  display: flex;
+  align-items: center;
+  max-width: 16ch;
+  padding-inline-start: 8px;
+  border-left: 1px solid var(--accent);
+}
+
+.case-flow-arrow.is-down::after {
+  left: -5px;
+  bottom: -1px;
+  border-bottom: none;
+  border-top: 6px solid var(--accent);
+}
+
+.case-flow-arrow.is-up::after {
+  top: -1px;
+  left: -5px;
+  border-top: none;
+  border-bottom: 6px solid var(--accent);
+}
+
+.case-matrix-question {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.case-matrix th,
+.case-matrix td {
+  padding: clamp(10px, 1.8vh, 16px) 16px clamp(10px, 1.8vh, 16px) 0;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.case-matrix thead th {
+  padding-block: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.case-matrix tbody th {
+  font-weight: 500;
+}
+
+.case-matrix td {
+  color: var(--color-muted);
+}
+
+.case-matrix .is-open th,
+.case-matrix .is-open td {
+  color: var(--accent);
+}
+
+/* Below the side-by-side layout the diagram turns into a plain sequence */
+@media (max-width: 899px) {
+  .case-flow-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-flow-steps li + li::before,
+  .case-flow-arrow,
+  .case-flow-loop {
+    display: none;
+  }
+
+  .case-flow-graph {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .case-flow-phase.is-launch,
+  .case-flow-phase.is-review,
+  .case-flow-phase.is-output,
+  .case-flow-phase.is-refine {
+    grid-area: auto;
+  }
+
+  .case-flow-phase.is-output {
+    order: 1;
+  }
+
+  .case-compare-audience,
+  .case-compare-audience ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .case-deck-count {
   font-size: 13px;
   color: var(--color-muted);
