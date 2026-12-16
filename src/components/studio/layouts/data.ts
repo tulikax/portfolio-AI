@@ -35,6 +35,20 @@ export type CaseStudy = {
    * page tiles and the short version on the project-wide one.
    */
   headline?: string
+  /** A one-screen summary that replaces the opening card, readable without going further */
+  summary?: CaseSummary
+}
+
+export type CaseSummary = {
+  /** Role, market and team in one line: "Senior Product Designer · UK & France · …" */
+  meta: string
+  problem: string
+  brief: string
+  research: string
+  /** What people asked for, each answered by what shipped */
+  needs: { quote: string; shipped: string }[]
+  results: { figure: string; label: string }[]
+  learned: { lead: string; body: string }
 }
 
 export type CaseImage = { src: string; alt: string }
@@ -165,7 +179,42 @@ export const PROJECTS: Project[] = [
         },
       ],
       headline:
-        'Every property valuation rests on a list of similar properties somebody chose. I redesigned how that list gets built, so the choosing can be shown rather than trusted.',
+        'Bringing AI into institutional underwriting without taking the analyst out of the decision they have to sign.',
+      summary: {
+        meta: 'Senior Product Designer · UK & France · solo designer in a squad of five',
+        problem:
+          'Analysts used DoorFeed to pull comparable properties, then left for Excel to do the underwriting — forming a view on rent, building the model, writing the memo they’d defend in an investment committee. The platform owned retrieval, which is cheap. It stopped where judgement began.',
+        brief:
+          'So the brief became: bring AI into the investment pipeline without sacrificing familiarity, control or trust.',
+        research: '14 client teams · 5 ex-analysts testing · ~7 prospect demos a day',
+        needs: [
+          {
+            quote: '“Give me a defensible comp set, and tell me when something’s unclear.”',
+            shipped:
+              'Every comparable carries a similarity score and a written reason it was selected, flagged for review, or discarded. The analyst overrides any of it.',
+          },
+          {
+            quote: '“Let me export into my own tools — and see what I’m exporting first.”',
+            shipped:
+              'Excel and PPT preview inside the platform before download — including a note when the template has converted m² to sq ft.',
+          },
+          {
+            quote: '“Help me do more with the data and documents I already work with.”',
+            shipped:
+              'The dataroom moved from a hidden tab into the asset, with document classification, duplicate detection, and an agent that answers from your files and cites the page.',
+          },
+        ],
+        results: [
+          { figure: '80%', label: 'agent comp picks kept unchanged' },
+          { figure: '6 min', label: 'to first clean export, from up to an hour' },
+          { figure: '6 → 2', label: 'rage clicks per comps session' },
+          { figure: '13', label: 'new clients to paid pilot in two weeks' },
+        ],
+        learned: {
+          lead: 'Interest isn’t adoption.',
+          body: 'Users liked open-ended chat in principle and couldn’t use it inside their actual workflow. The third iteration removed it entirely and put chat inside the workflows instead.',
+        },
+      },
       slides: [
         {
           label: 'Context',

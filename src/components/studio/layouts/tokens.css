@@ -682,6 +682,130 @@ body .pocket--static * {
   text-align: center;
 }
 
+.case-summary-text .case-deck-label {
+  margin: 0;
+}
+
+.case-summary-headline {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.1vw, 30px);
+  line-height: 1.12;
+}
+
+.case-summary-meta {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+
+.case-summary-heading {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.case-summary-brief {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.case-visual.case-summary {
+  justify-content: space-between;
+}
+
+.case-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+}
+
+.case-summary-head .case-summary-heading {
+  margin: 0;
+}
+
+.case-summary-needs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-summary-needs li {
+  padding-block: clamp(8px, 1.3vh, 12px);
+  border-top: 1px solid var(--color-line);
+}
+
+.case-summary-needs blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.case-summary-needs p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.case-summary-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-summary-results li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--accent-fill);
+}
+
+.case-summary-results strong {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.case-summary-results span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.case-summary-learned p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.case-summary-learned strong {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+@media (max-width: 899px) {
+  .case-summary-row,
+  .case-summary-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Dashed so it reads as a gap still to fill, never as a finished panel */
 .case-deck-pending {
   flex: 1;

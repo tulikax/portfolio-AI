@@ -10,6 +10,7 @@ import {
   type Variants,
 } from 'framer-motion'
 import { getSlides, type CaseSlide, type Project } from '../data'
+import CaseSummary from './CaseSummary'
 import CaseVisual from './CaseVisual'
 import DeckTweaks from './DeckTweaks'
 import useDeckTweaks, { type DeckTweaks as Tweaks } from './useDeckTweaks'
@@ -194,16 +195,20 @@ function CardFace({
     else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) onSwipe(-1)
   }
 
+  const summary = card.kind === 'intro' ? project.caseStudy.summary : undefined
+
   return (
     <motion.div
-      className={`case-deck-face${card.kind === 'intro' ? ' case-deck-face--intro' : ''}`}
+      className={`case-deck-face${card.kind === 'intro' && !summary ? ' case-deck-face--intro' : ''}`}
       style={{ x, rotate: tilt }}
       drag={draggable ? 'x' : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.6}
       onDragEnd={handleDragEnd}
     >
-      {card.kind === 'intro' ? (
+      {summary ? (
+        <CaseSummary project={project} summary={summary} />
+      ) : card.kind === 'intro' ? (
         <IntroFace project={project} />
       ) : (
         <SlideFace slide={card.slide} number={card.number} />
