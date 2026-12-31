@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useLightbox } from './LightboxContext'
+import { useLightbox } from './useLightbox'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 

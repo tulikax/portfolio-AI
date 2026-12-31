@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import type { VisualBlock, CaseStudyImage } from '../../types/caseStudy'
-import { useLightbox } from './LightboxContext'
+import { useLightbox } from './useLightbox'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 

@@ -1,16 +1,7 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-
-interface LightboxContextType {
-  openLightbox: (src: string, alt: string) => void
-}
-
-const LightboxContext = createContext<LightboxContextType>({ openLightbox: () => {} })
-
-export function useLightbox() {
-  return useContext(LightboxContext)
-}
+import { LightboxContext } from './useLightbox'
 
 export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<{ src: string; alt: string } | null>(null)

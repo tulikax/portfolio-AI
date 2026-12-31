@@ -6,7 +6,7 @@ import HighlightPhrase from './HighlightPhrase'
 import DoorFeedContext from './DoorFeedContext'
 import DecisionsAccordion from './DecisionsAccordion'
 import DecisionRounds from './DecisionRounds'
-import { useLightbox } from './LightboxContext'
+import { useLightbox } from './useLightbox'
 
 // ─── Highlight helper ──────────────────────────────────────────
 

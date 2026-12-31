@@ -1,3 +1,12 @@
+import artViewings from '../assets/Brushh/art-viewings.webp'
+import clstAnalytics from '../assets/Brushh/clst-analytics.webp'
+import clstMaturityIterations from '../assets/Brushh/clst-maturity-iterations.webp'
+import clstMaturityList from '../assets/Brushh/clst-maturity-list.webp'
+import clstNewTrade from '../assets/Brushh/clst-new-trade.webp'
+import clstOfferOptions from '../assets/Brushh/clst-offer-options.webp'
+import clstTradingBoard from '../assets/Brushh/clst-trading-board.webp'
+import uxWomxnsCollective from '../assets/Brushh/ux-womxns-collective.webp'
+
 /**
  * Cloudinary-hosted media for the DoorFeed case study.
  *
@@ -39,10 +48,162 @@ export function img(id: string, width = 2400): string {
   return `${BASE}/image/upload/f_auto,q_auto:best,c_limit,w_${width}/${id}`
 }
 
-/** Video URL — Cloudinary transcodes to MP4/WebM per browser on delivery. */
+/**
+ * Video URL.
+ *
+ * `f_mp4`, not `f_auto`. Cloudinary was not negotiating a browser format here —
+ * it answered `video/quicktime` even to a Chrome user agent sending a video
+ * Accept header, which is the original container rather than anything chosen
+ * for the client, and Chrome's support for it is inconsistent. H.264 in MP4
+ * plays everywhere.
+ */
 export function video(id: string): string {
-  return `${BASE}/video/upload/f_auto,q_auto/${id}`
+  return `${BASE}/video/upload/f_mp4,q_auto/${id}`
 }
+
+/**
+ * The first frame of a video, given the video's own URL.
+ *
+ * Lets a list hold images and videos side by side without carrying a separate
+ * poster for each one.
+ */
+export function posterFor(videoUrl: string): string {
+  return `${videoUrl.replace('/video/upload/', '/video/upload/so_0,')}.jpg`
+}
+
+/**
+ * Poster frame for a video, taken at the first frame (`so_0`).
+ *
+ * Videos that only start on scroll need something to show before they do,
+ * otherwise the slab sits empty until it is played.
+ */
+export function poster(id: string): string {
+  return `${BASE}/video/upload/so_0,f_auto,q_auto/${id}.jpg`
+}
+
+/**
+ * SigTech MAGIC.
+ *
+ * Note the public IDs: colons and commas in the original filenames are dropped
+ * rather than turned into underscores, which is why `research with
+ * users:stakeholders` delivers at `research_with_users_stakeholders`.
+ */
+export const SIGTECH = {
+  /** The Quant IDE the work started inside. */
+  quantIde: img('original_IDE'),
+  /** The original ChatGPT-style plugin — answers with no way to verify them. */
+  pluginChat: img('Chat_v1'),
+
+  /** Design process. */
+  process: img('process'),
+  processBloomberg: img('process_-_bloomberg'),
+  researchCompetition: img('research_-competition_analysis'),
+  researchUsers: img('research_with_users_stakeholders'),
+
+  /** Pivot 1 — multiple GPTs inside the existing IDE. */
+  pivot1: img('starting_point_or_pivot_1_-_Multiple_GPTs_within_existing_IDE'),
+  /** Pivot 2 — fully chat based. */
+  pivot2: img('pivot_2_fully_chat_based'),
+  pivot2Agents: img('pivot_2.2_-_thikning_about_agent_use_in_real_life'),
+  pivot2InfoArch: img('pivot_2_info_arch'),
+  pivot2Tasks: img('pivot_2_chat_view_tasks_and_actions'),
+  /** Pivot 3 — beyond chat, toward something scalable. */
+  pivot3: img('pivot_3_explorations'),
+  pivot3Jobs: img('pivot_3_workflows_and_jobs_as_an_idea'),
+
+  /** Day one — chat only. */
+  dayOne: img('Day_1_-_chat_only'),
+  /** Jobs — the unit that replaced the open conversation. */
+  jobs: img('Final_outcome_-_Jobs_as_a_concept'),
+  createJob: img('Create_a_Job'),
+  /** The task list, making the model's reasoning visible. */
+  taskList: img('Task_list_as_an_idea_for_transperancy'),
+  /** Verify source, view related, copy with attribution. */
+  verifySource: img('final_draft_-_verify_source_view_related_copy_with_attribition'),
+  /** Pilot metrics, instrumented to validate each direction. */
+  metabase: img('metabase_tracking'),
+  /** The shipped product — chat beside tasks and actions. */
+  shipped: img('what_shipped'),
+  overview: img('overview_1'),
+
+  chatFlow: video('chat-flow'),
+  agentsInAction: video('agents-in-action'),
+  pluginDemo: video('plugin'),
+} as const
+
+/** Deloitte — the NLG reporting tool and the work around it. */
+export const DELOITTE = {
+  /**
+   * The Insight Summariser at step one of five. Taken from the first frame of
+   * the walkthrough, because the tool itself was only ever captured on video.
+   */
+  nlgWizard: poster('nlg2final'),
+
+  /** Selected work from the Innovations team, as one board. */
+  bento: img('final_bento'),
+  bentoAlt: img('deloitte_bento'),
+  /** Deloitte THiNK — the knowledge base UX refresh. */
+  think: img('KMS_1'),
+  thinkWireframe: img('KMS_wierframe'),
+  /** The HR conversational assistant for a major bank. */
+  hrAssistant: img('Deloitte_phone_screens'),
+  sketches: img('Deloitte_sketches'),
+
+  /** The report editing flow, end to end. */
+  nlgFlow: video('nlg2final'),
+  nlgPrototype: video('nlg'),
+  nlgEditing: video('nlg2'),
+} as const
+
+/**
+ * Photographs for the bento board's photography tile.
+ *
+ * Read out of the shared collection rather than typed by hand — the folder name
+ * in the Media Library is only a label, the delivered ID is flat, and this
+ * account has Cloudinary's resource-list delivery disabled, so a folder cannot
+ * be enumerated over the delivery URL. The collection link itself expires, so
+ * these are pinned here rather than fetched.
+ *
+ * The collection holds 21 assets: these 19 images plus 2 videos, which the tile
+ * has no way to show. To add one, upload it and append its public ID to the
+ * list matching its orientation.
+ *
+ * They are split that way because the tile composes three photographs at once
+ * and each slot is shaped for one orientation — a portrait dropped into a wide
+ * slot is mostly crop. Every ratio here was read from Cloudinary, not guessed.
+ */
+
+/** Landscape — the two outer frames of the tile's stack. */
+export const PHOTOGRAPHY_LANDSCAPE: string[] = [
+  img('IMG_0451'),
+  img('IMG_0459'),
+  img('IMG_0514'),
+  img('IMG_6187'),
+  img('21BD7A29-BCD3-46BD-A687-A1835E0993A0'),
+  img('Screenshot_2025-06-21_at_15.20.09'),
+  img('Screenshot_2025-06-21_at_15.20.24'),
+  img('Screenshot_2025-06-21_at_15.20.48'),
+]
+
+/** Portrait photographs — the middle frame. */
+export const PHOTOGRAPHY_PORTRAIT: string[] = [
+  img('IMG_0312'),
+  img('IMG_1397'),
+  img('IMG_4189'),
+  img('IMG_6173'),
+  img('IMG_6200_2'),
+  img('IMG_9811'),
+  img('IMG_9813'),
+  img('IMG_9838'),
+  /** Birds on a streetlamp. */
+  img('Screenshot_2025-06-21_at_15.19.54'),
+  img('Screenshot_2025-06-21_at_15.20.35'),
+  /** A pan along a wall of framed paintings. Portrait, like its neighbours. */
+  video('IMG_1982'),
+]
+
+/** Every photograph and the one clip, for anything wanting the whole set. */
+export const PHOTOGRAPHY: string[] = [...PHOTOGRAPHY_LANDSCAPE, ...PHOTOGRAPHY_PORTRAIT]
 
 /** The platform as it was before any of this work. */
 export const OLD_PLATFORM = {
@@ -113,3 +274,15 @@ export const NEW_PLATFORM = {
   /** Starting a task from the prompt. */
   startWithPrompt: video('chat_video_-_start_with_prompt'),
 } as const
+
+/** Brushh. Small compressed crops, so these ship with the site instead of from Cloudinary. */
+export const BRUSHH = {
+  tradingBoard: clstTradingBoard,
+  newTrade: clstNewTrade,
+  maturityIterations: clstMaturityIterations,
+  maturityList: clstMaturityList,
+  offerOptions: clstOfferOptions,
+  analytics: clstAnalytics,
+  artViewings,
+  uxWomxnsCollective,
+}
