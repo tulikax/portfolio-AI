@@ -1,16 +1,7 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-
-interface LightboxContextType {
-  openLightbox: (src: string, alt: string) => void
-}
-
-const LightboxContext = createContext<LightboxContextType>({ openLightbox: () => {} })
-
-export function useLightbox() {
-  return useContext(LightboxContext)
-}
+import { LightboxContext } from './useLightbox'
 
 export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<{ src: string; alt: string } | null>(null)
@@ -65,7 +56,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                   maxWidth: '90vw',
                   maxHeight: '86vh',
                   borderRadius: '0.75rem',
-                  boxShadow: '0 32px 80px rgba(0,0,0,0.85)',
+                  boxShadow: '0 32px 80px rgb(var(--shadow-ink) / calc(0.85 * var(--shadow-strength)))',
                   objectFit: 'contain',
                   cursor: 'default',
                   display: 'block',
@@ -83,7 +74,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                   borderRadius: '50%',
                   background: 'rgb(var(--ink) / 0.08)',
                   border: '1px solid rgb(var(--ink) / 0.18)',
-                  color: 'rgb(var(--ink) / 0.80)',
+                  color: 'var(--text-1)',
                   fontSize: '1.2rem',
                   lineHeight: 1,
                   cursor: 'pointer',

@@ -8,6 +8,7 @@ import AboutPage from './components/about/AboutPage'
 import StudioShell from './components/studio/StudioShell'
 import StudioHome from './components/studio/StudioHome'
 import StudioCase from './components/studio/StudioCase'
+import ThemeToggle from './theme/ThemeToggle'
 
 // Demo pages are dev-only: the routes are never registered in production builds,
 // so the URLs don't resolve on the deployed site
@@ -17,17 +18,18 @@ const HeroCopyDemo = lazy(() => import('./components/HeroCopyDemo'))
 const DoorFeedDemoPage = lazy(() => import('./components/doorfeed-demo/DoorFeedDemoPage'))
 
 /**
- * Chrome for the main site: black ground, grain, custom cursor, navbar.
+ * Chrome for the main site: themed ground, grain, custom cursor, navbar.
  *
  * This used to wrap every route. It now wraps only its own, because /studio is
  * a light page and inherits none of it.
  */
 function DarkShell() {
   return (
-    <div style={{ background: 'black', minHeight: '100vh' }}>
+    <div style={{ background: 'rgb(var(--surface))', minHeight: '100vh' }}>
       <div className="grain-overlay" />
       <CustomCursor />
       <Navbar />
+      {import.meta.env.DEV && <ThemeToggle />}
       <Outlet />
     </div>
   )
