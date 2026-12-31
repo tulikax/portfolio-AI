@@ -34,7 +34,8 @@ export default function StudioHome() {
 
     const target =
       document.getElementById(`project-${scrollToProject}`) ?? document.getElementById('work')
-    target?.scrollIntoView({ block: 'center', behavior: 'auto' })
+    // `auto` would defer to the smooth scrolling set on `html`
+    target?.scrollIntoView({ block: 'center', behavior: 'instant' })
 
     // Otherwise a refresh would jump again
     navigate(location.pathname + location.search, { replace: true, state: null })

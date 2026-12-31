@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Outlet, useLocation, useMatch } from 'react-router-dom'
 import LayoutSwitcher from './LayoutSwitcher'
 import useStudioLayout, { useEffectiveLayout, useIsCompact } from './useStudioLayout'
@@ -38,7 +38,13 @@ export default function StudioShell() {
     }
   }, [effectiveLayout])
 
+  // Only a new page resets the scroll. StudioHome clears its return-to-project
+  // state once used, and that change must not send the reader back to the top
+  const scrolledPath = useRef<string | null>(null)
+
   useEffect(() => {
+    if (scrolledPath.current === location.pathname) return
+    scrolledPath.current = location.pathname
     // Returning from a case study scrolls to that project instead — see
     // StudioHome — so this must not fight it
     if (location.state?.scrollToProject) return
