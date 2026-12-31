@@ -1,6 +1,12 @@
 import { SUBSTACK_URL } from '../../../constants/currently'
-import { DELOITTE, MID_PLATFORM, OLD_PLATFORM, SIGTECH } from '../../../constants/media'
+import assetFirst from '../../../assets/DoorFeed/comp-sets/asset-first.webp'
+import openPrompt from '../../../assets/DoorFeed/comp-sets/open-prompt.webp'
+import assistantBesideEvidence from '../../../assets/DoorFeed/comp-sets/assistant-beside-evidence.webp'
+import { DELOITTE, MID_PLATFORM, OLD_PLATFORM, SIGTECH, posterAt } from '../../../constants/media'
 import { CV_PUBLIC_PATH } from '../../../constants/site'
+import type { WatchFace } from './case/watch/watchState'
+import type { Tour } from './case/watch/WatchTour'
+import { FITBIT_PROJECT } from './fitbit'
 
 /**
  * Content for the Pocket stack and Bento board layouts, and for the bento
@@ -17,6 +23,15 @@ import { CV_PUBLIC_PATH } from '../../../constants/site'
  */
 
 export type CaseStudy = {
+  /** One scrolling page around a live watch, in place of the card deck */
+  layout?: 'story'
+  /**
+   * One scrolling page of scenes, in place of the card deck. Each number is how
+   * many slides share a scene, with their images pinned beside the text. The
+   * first scene opens the page, and the images change sides with every scene.
+   * Slides left over follow at full width.
+   */
+  scenes?: number[]
   product: string
   details: { value: string; label: 'surface' | 'role' | 'team' | 'scope' }[]
   story: { label: 'Problem' | 'Solution' | 'Result'; subtitle: string; body: string }[]
@@ -31,18 +46,29 @@ export type CaseStudy = {
   /** Images for the derived deck, in card order. A card past the end has none. */
   gallery?: CaseImage[]
   /**
+   * Phrases set large where the images would go, in slide order, for a project
+   * with no screenshots. Scenes layout only.
+   */
+  words?: string[]
+  /**
    * Replaces the project headline on the case study only, leaving the home
    * page tiles and the short version on the project-wide one.
    */
   headline?: string
   /** A one-screen summary that replaces the opening card, readable without going further */
   summary?: CaseSummary
+  /** What the scenes layout opens on, in place of the project's screenshot */
+  opening?: { image?: CaseImage; video?: CaseVideo; motion?: CaseMotion; words?: string }
+  /** Screens shown on the opening card, beside the headline */
+  cover?: { note: string; screens: CaseScreen[] }
 }
 
 export type CaseSummary = {
   /** Role, market and team in one line: "Senior Product Designer · UK & France · …" */
   meta: string
   problem: string
+  /** Sets the scene after the opening, in the scenes layout. The brief closes the last of these. */
+  context: CaseSlide[]
   brief: string
   research: string
   /** What people asked for, each answered by what shipped */
@@ -53,10 +79,43 @@ export type CaseSummary = {
 
 export type CaseImage = { src: string; alt: string }
 
+export interface CaseMotion {
+  kind: 'journey' | 'unitRoll' | 'evidence'
+  alt: string
+}
+
+/** A silent, looping product clip. Width and height hold its space until it loads. */
+export type CaseVideo = CaseImage & { poster: string; width: number; height: number }
+
+/** A product screen that enlarges on click, with the design notes shown beside it */
+export type CaseScreen = {
+  name: string
+  src: string
+  alt: string
+  /** Width over height; 1 is a watch face */
+  ratio: number
+  notes: string[]
+  /** Runs as a working watch from this face, in place of the image */
+  live?: WatchFace
+  /** Plays a live screen through these steps, with directions beside it */
+  tour?: Tour
+}
+
 type CasePhase = { title: string; body: string }
 
 /** A diagram drawn in place of a screenshot, for a card whose point is a structure */
 export type CaseVisual =
+  | {
+      kind: 'people'
+      people: (CasePhase & { sketch: 'shortlist' | 'range' | 'scheme' | 'rents' })[]
+    }
+  | {
+      /** A job split between two places; `exit` is how it gets from one to the other */
+      kind: 'handover'
+      inside: { place: string; steps: CasePhase[]; sum: string }
+      outside: { place: string; steps: CasePhase[]; sum: string }
+      exit: string
+    }
   | {
       /** Before and after, row by row; `after` is the column that gets highlighted */
       kind: 'compare'
@@ -84,18 +143,46 @@ export type CaseVisual =
     }
   | {
       kind: 'matrix'
-      question: string
+      question?: string
       columns: string[]
       /** `open` marks a row that is still undecided */
       rows: { cells: string[]; open?: boolean }[]
     }
 
+/** One version of a screen, in a slide that swaps between several */
+export type CaseState = CaseStep & { image: CaseImage }
+
+/** A part of a moving screen's story, which can be picked to jump there */
+export type CaseStep = {
+  title: string
+  body: string
+  /** What the screen is showing, said under it */
+  caption: string
+}
+
+/** The stages of a case study, which are the stops on its section scroller */
+export type CaseTheme = 'Context' | 'Problem' | 'Research' | 'Design' | 'Impact' | 'Reflection'
+
 export type CaseSlide = {
   /** Short name, shown on the card and its thumbnail: "Problem" */
   label: string
+  /** Set where a new stage begins; the slides after it belong to it too */
+  theme?: CaseTheme
   title: string
   body?: string
   image?: CaseImage
+  /** Scenes layout only */
+  video?: CaseVideo
+  /** A phrase set large in place of an image. Scenes layout only. */
+  words?: string
+  /** A screen rebuilt so it can be shown working. Scenes layout only. */
+  motion?: CaseMotion
+  /** The parts of `motion`, for a kind that has them */
+  steps?: CaseStep[]
+  /** Versions of one screen to pick between. Scenes layout only. */
+  states?: CaseState[]
+  /** Screens that fill the card; with `stats` as well, they share it with the text */
+  screens?: CaseScreen[]
   visual?: CaseVisual
   /** A marked gap where screenshots are still to come, listing what goes there */
   pending?: { note: string; items: string[] }
@@ -108,7 +195,7 @@ export type Project = {
   /** Shown lowercase after the company: "DoorFeed, current role" */
   when: string
   role: string
-  tint: 'doorfeed' | 'sigtech' | 'deloitte' | 'brushh'
+  tint: 'doorfeed' | 'sigtech' | 'deloitte' | 'brushh' | 'fitbit'
   /** Outcome sentence, first person */
   headline: string
   /** Bento tile title */
@@ -178,15 +265,73 @@ export const PROJECTS: Project[] = [
           body: 'Made directly in the codebase in my first three months',
         },
       ],
+      // Opening and problem; the first fix and the rounds of chat; the building, its evidence and the firm's rules
+      scenes: [0, 2, 4],
+      opening: {
+        motion: {
+          kind: 'journey',
+          alt: 'Adding 10 Downing Street to DoorFeed: its checklist, the agent finding comparables, the listings behind one set, and the valuations being built',
+        },
+      },
       headline:
         'Bringing AI into institutional underwriting without taking the analyst out of the decision they have to sign.',
       summary: {
         meta: 'Senior Product Designer · UK & France · solo designer in a squad of five',
         problem:
-          'Analysts used DoorFeed to pull comparable properties, then left for Excel to do the underwriting — forming a view on rent, building the model, writing the memo they’d defend in an investment committee. The platform owned retrieval, which is cheap. It stopped where judgement began.',
+          'DoorFeed underwrites residential property investment in France and the UK. Analysts used it to pull comparable properties, then left for Excel to do the underwriting — forming a view on rent, building the model, writing the memo they’d defend in an investment committee. The platform owned retrieval, which is cheap. It stopped where judgement began.',
+        context: [
+          {
+            label: 'Context',
+            title: 'What DoorFeed does, and who it’s for',
+            body: 'DoorFeed underwrites residential property investment in France and the UK. Before anyone buys, someone has to say what a building is worth and show the comparable properties that prove it.',
+            visual: {
+              kind: 'people',
+              people: [
+                { title: 'Acquisitions', body: 'Screening a long list down to a few', sketch: 'shortlist' },
+                { title: 'Investor', body: 'Needs a number it can defend', sketch: 'range' },
+                { title: 'Developer', body: 'Testing a scheme against the market', sketch: 'scheme' },
+                { title: 'Asset manager', body: 'Watching rents on what’s owned', sketch: 'rents' },
+              ],
+            },
+          },
+          {
+            label: 'The problem',
+            theme: 'Problem',
+            title: 'It stopped where judgement began',
+            body: 'Analysts used DoorFeed to pull comparable properties, then left to do the underwriting. The platform owned the retrieval, which is cheap. The thinking happened somewhere it couldn’t help.',
+            visual: {
+              kind: 'handover',
+              inside: {
+                place: 'In DoorFeed',
+                steps: [
+                  { title: 'Set the search', body: 'Area, size, type' },
+                  { title: 'A long list returns', body: 'In no particular order' },
+                  { title: 'Read and filter', body: 'By hand, one at a time' },
+                ],
+                sum: 'Retrieval',
+              },
+              exit: 'Copied out',
+              outside: {
+                place: 'In Excel and Word',
+                steps: [
+                  { title: 'A view on rent', body: 'The reasons stay with the analyst' },
+                  { title: 'The model', body: 'The method lives in whoever built it' },
+                  { title: 'The memo', body: 'Rebuilt deal after deal' },
+                ],
+                sum: 'Judgement',
+              },
+            },
+          },
+          {
+            label: 'Where it started',
+            title: 'Every result, already selected',
+            body: 'This was the comparables page when I began. It handed over everything it found and left the analyst to work out what belonged.',
+            image: { src: OLD_PLATFORM.comps, alt: 'The original comparables view, with every result already selected' },
+          },
+        ],
         brief:
           'So the brief became: bring AI into the investment pipeline without sacrificing familiarity, control or trust.',
-        research: '14 client teams · 5 ex-analysts testing · ~7 prospect demos a day',
+        research: '22 people in testing, 6 of them internal · 150+ user sessions reviewed · 2 in-house property experts',
         needs: [
           {
             quote: '“Give me a defensible comp set, and tell me when something’s unclear.”',
@@ -205,59 +350,54 @@ export const PROJECTS: Project[] = [
           },
         ],
         results: [
-          { figure: '80%', label: 'agent comp picks kept unchanged' },
-          { figure: '6 min', label: 'to first clean export, from up to an hour' },
-          { figure: '6 → 2', label: 'rage clicks per comps session' },
-          { figure: '13', label: 'new clients to paid pilot in two weeks' },
+          { figure: '13 of 18', label: 'new firms on the beta trial became paid pilots' },
+          { figure: '2', label: 'existing clients renewed on the strength of the beta' },
+          { figure: '6 min', label: 'to a business plan that used to be mostly manual work' },
+          { figure: '6 → 2', label: 'rage clicks per session, across 150+ sessions in two months' },
         ],
         learned: {
           lead: 'Interest isn’t adoption.',
-          body: 'Users liked open-ended chat in principle and couldn’t use it inside their actual workflow. The third iteration removed it entirely and put chat inside the workflows instead.',
+          body: 'Users liked open-ended chat in principle, then went back to the old platform to do the work. So the asset became the starting point, and chat became a sidebar for refining what was already on the page.',
         },
       },
       slides: [
         {
-          label: 'Context',
-          title: 'What DoorFeed does, and who it’s for',
-          body: 'The same four jobs, before and after the rebuild. The last row is the product.',
-          visual: {
-            kind: 'compare',
-            columns: ['Retrieval platform', 'Agentic platform'],
-            rows: [
-              {
-                label: 'Finding comps',
-                before: 'Analyst searches, exports, filters by hand',
-                after: 'Agent proposes a set; analyst refines it in chat',
-              },
-              {
-                label: 'Valuing',
-                before: 'Method lives in whoever built the model',
-                after: 'Method lives in the playbook, applied every run',
-              },
-              {
-                label: 'Deal documents',
-                before: 'A folder of PDFs somebody has to read',
-                after: 'Searchable; answers come back cited to the page',
-              },
-              {
-                label: 'The memo',
-                before: 'Rebuilt in Word, deal after deal',
-                after: 'Drafted from the session, exported to the house template',
-              },
-            ],
-            outcome: { label: 'So the analyst’s job is', before: 'Doing the retrieval', after: 'Judging the retrieval' },
-            audience: {
-              label: 'Who feels it',
-              people: [
-                { title: 'Acquisitions', body: 'Screening a long list down to a few' },
-                { title: 'Investor', body: 'Needs a number it can defend' },
-                { title: 'Developer', body: 'Testing a scheme against the market' },
-                { title: 'Asset manager', body: 'Watching rents on what’s owned' },
-              ],
+          label: 'First fix',
+          theme: 'Design',
+          title: 'Filters before results',
+          body: 'Session replays showed rage clicks in two places: a filter sidebar whose map had no link to the list, and a list that opened on 500 or more unfiltered results. So the first work wasn’t AI. I moved filters ahead of the results and set the map beside the list. Rage clicks fell from six to two per session.',
+          image: { src: MID_PLATFORM.compsLight, alt: 'The restructured comparables view, with the map beside the list' },
+        },
+        {
+          label: 'Three rounds',
+          title: 'Chat began as the page and ended beside it',
+          body: 'Each round moved the starting point closer to the work. Pick one to stay on its screen.',
+          states: [
+            {
+              title: 'Open chat, and people left',
+              caption: 'An open prompt, with chat as the whole page',
+              body: 'It could do anything, and it tested well with our own team, who had been briefed. Clients on the beta went back to the old platform. One said they needed a starting point for their usual tasks.',
+              image: { src: openPrompt, alt: 'Round one: a greeting, an open prompt and six suggested workflows' },
             },
-            legend: 'Highlighted is what the agents now do',
-            note: 'France and the UK',
-          },
+            {
+              title: 'Start from the asset',
+              caption: 'One asset, with its files and tasks around the prompt',
+              body: 'Its files on the left, three named workflows, running tasks below. With almost no briefing, people knew what to do next. But the prompt still competed with the faster path.',
+              image: {
+                src: assetFirst,
+                alt: 'Round two: one asset, with its files, three workflows and running tasks around the prompt',
+              },
+            },
+            {
+              title: 'Chat moves to the side',
+              caption: 'The evidence fills the page, with chat in a sidebar',
+              body: 'People wanted the comparables, and used chat only to refine them. So the evidence took the page. Chat is good at synthesis. Structure is good at retrieval.',
+              image: {
+                src: assistantBesideEvidence,
+                alt: 'Round three: rent figures fill the page, with the assistant and its running steps in a sidebar',
+              },
+            },
+          ],
         },
         {
           label: 'The flow',
@@ -290,7 +430,7 @@ export const PROJECTS: Project[] = [
               review: {
                 title: '2 · You read the set',
                 body: 'Each row scored, each row carrying the reason it was kept or dropped.',
-                quote: '“418 → 41 scored and ranked”',
+                quote: '“342 → 27 scored and ranked”',
               },
               refine: {
                 title: '3 · You intervene',
@@ -307,59 +447,48 @@ export const PROJECTS: Project[] = [
           },
         },
         {
-          label: 'Decision',
-          title: 'The decision that unlocked the rest',
-          body: 'Most of the early argument about this flow was really four separate feature debates — manual editing, changing filters, refreshing, re-scoring — each being discussed on its own terms. They collapse into one question once you ask it properly.',
-          visual: {
-            kind: 'matrix',
-            question: 'Which stage of the pipeline does this action re-execute?',
-            columns: ['What the analyst does', 'What re-executes', 'What happens to the version'],
-            rows: [
-              { cells: ['Edits the parameters', 'Fetch, then score', 'New version — a fork'] },
-              { cells: ['Edits the selection (include / exclude)', 'Nothing', 'Mutates the current version in place'] },
-              { cells: ['Refreshes', 'Fetch, then score — same filters, fresh data', 'New version'] },
-              { cells: ['Re-scores without changing filters', 'Score only', 'Unresolved — flagged, not decided'], open: true },
-            ],
+          label: 'Unit roll',
+          title: 'The spreadsheet becomes the building',
+          body: 'A unit roll lists every flat in a building, one spreadsheet row at a time. So once it’s uploaded, the asset page draws it: homes stacked by floor, sized by area and coloured by bedrooms. Analysts can see how the building is put together without opening the file.',
+          motion: {
+            kind: 'unitRoll',
+            alt: 'A unit roll spreadsheet is dropped onto an asset page and redrawn as a building: 66 homes on nine floors, coloured by number of bedrooms',
           },
         },
         {
-          label: 'Product',
-          title: 'What the platform is, and who sits in front of it',
-          body: 'DoorFeed underwrites residential property investment in France and the UK. Market data goes in — public transaction records, listings, planning data, the documents attached to a deal. What comes out is the paperwork an investment decision needs: a set of comparables, a valuation, a business plan, a memo for the committee. This case study is one piece of that: finding the comparables.',
-          image: { src: MID_PLATFORM.compsLight, alt: 'DoorFeed comparables, set out around the map' },
-        },
-        {
-          label: 'Problem',
-          title: 'Two analysts, one building, two different answers',
-          body: 'Picking comparables is a judgement call. Give two analysts the same building and they hand back two different lists. Both defensible. Neither reconstructable six weeks later when the committee asks why this one and not that one. The slowness was the complaint. The unexplainability was the problem.',
-          image: {
-            src: OLD_PLATFORM.posthog,
-            alt: 'A PostHog session review, with rage clicks gathered around comparables',
+          label: 'Comp sets',
+          title: 'The agent searches, the analyst decides',
+          body: 'The flow as it works in the product, on one Paris building. Watch it through, or pick a step.',
+          motion: {
+            kind: 'evidence',
+            alt: 'Four comp sets run for 8 Rue de Lobau. The sales listings open and 342 are scored down to 27. One row opens a panel with its reason and details. Back on the comp sets, Playbook opens the assumptions, where the strategy set by the firm is changed from Core to Value-add and labelled Overridden',
           },
-        },
-        {
-          label: 'Solution',
-          title: 'Comp sets, not one list',
-          body: 'A residential block isn’t compared against one kind of evidence. Rental listings say what it earns; sales listings say what’s being asked nearby; recorded transactions say what was actually paid; new-build stock says what the top of the market looks like. Each is a comp set with its own search, its own list and its own history — and every search parameter resolves from a playbook, labelled with where its value came from.',
-          image: { src: MID_PLATFORM.compsDark, alt: 'The comparables view, in dark mode' },
-        },
-        {
-          label: 'Result',
-          title: 'The screens, and what each one is arguing',
-          body: 'Screens from the product. The subject is a real multi-unit building — 8 Rue de Lobau, Paris 4e — with real market data behind every figure.',
-          pending: {
-            note: 'Product screens to come',
-            items: [
-              '7.1 The run',
-              '7.2 Reading a set',
-              '7.3 Your judgement, on the record',
-              '7.4 Where the defaults come from',
-              '7.5 What a re-run costs',
-            ],
-          },
+          steps: [
+            {
+              title: 'It runs itself',
+              caption: 'The four comp sets for one building',
+              body: 'Rents, asking prices and prices paid each get their own set. When nothing is in range, the page says so.',
+            },
+            {
+              title: 'You read the set',
+              caption: 'Sales listings, opened from its card',
+              body: '342 found, 27 kept. The count shows what was left out as well as what stayed, and the excluded rows are one tab away.',
+            },
+            {
+              title: 'You question a row',
+              caption: 'One listing, opened from its row',
+              body: 'A weak match says why it’s weak, and what was never recorded. The analyst can take it out, because they are the one who has to defend it.',
+            },
+            {
+              title: 'You overrule the playbook',
+              caption: 'The assumptions, opened from Playbook',
+              body: 'Our experts and clients didn’t always agree, so each firm sets its own defaults. One asset can override them, and those values are labelled, with a way to reset them.',
+            },
+          ],
         },
         {
           label: 'Impact',
+          theme: 'Impact',
           title: 'What changed, and what’s still open',
           body: 'The list behind a valuation can now be read back: what was kept out of what was found, why each row survived, which rule dropped the rest, which values came from the playbook and which were overridden, who saved it and when. That was the brief.',
           stats: [
@@ -447,12 +576,98 @@ export const PROJECTS: Project[] = [
           body: 'B2B finance analytics products taken from definition to delivery',
         },
       ],
-      gallery: [
-        { src: SIGTECH.shipped, alt: 'SigTech MAGIC — the shipped view, with chat beside its tasks and actions' },
-        { src: SIGTECH.quantIde, alt: 'The Quant IDE the work started inside' },
-        { src: SIGTECH.pivot3, alt: 'Explorations from the third pivot, past a chat-only product' },
-        { src: SIGTECH.verifySource, alt: 'Answers with a verifiable source, related views and attributed copy' },
-        { src: SIGTECH.metabase, alt: 'Pilot metrics in Metabase, tracking each direction' },
+      // Opening and the plugin; three directions; three decisions; shipping and measuring
+      scenes: [1, 3, 3, 2],
+      headline: 'Analysts weren’t rejecting the AI. They were rejecting answers they couldn’t check.',
+      opening: {
+        video: {
+          src: SIGTECH.chatFlow,
+          poster: posterAt(SIGTECH.chatFlow, '50p'),
+          alt: 'SigTech MAGIC comparing a portfolio with the S&P 500, with a chart and summary',
+          width: 800,
+          height: 800,
+        },
+      },
+      slides: [
+        {
+          label: 'Where it started',
+          theme: 'Problem',
+          title: 'It began as a ChatGPT plugin',
+          body: 'I joined to improve SigTech’s Quant IDE. Beside it, a plugin that answered questions about market data was getting real use. But churn was high and enterprise contracts were stalling. Sales feedback and session data agreed on why: people couldn’t see how an answer was reached, so they couldn’t act on it.',
+          video: {
+            src: SIGTECH.pluginDemo,
+            poster: posterAt(SIGTECH.pluginDemo, '95p'),
+            alt: 'The original plugin on a phone, answering a request for a Tesla performance report',
+            width: 640,
+            height: 1298,
+          },
+        },
+        {
+          label: 'Direction 1',
+          theme: 'Design',
+          title: 'A copilot inside the IDE',
+          body: 'The obvious move was to put the assistant in the platform quants already used. Demo calls were strong. But excitement in a demo isn’t willingness to pay, and Cursor and GitHub Copilot already owned that lane. We dropped it early, before much had been designed.',
+          image: { src: SIGTECH.pivot1Trimmed, alt: 'Wireframes of several GPTs inside the existing IDE, from version 0.1 to 0.6' },
+        },
+        {
+          label: 'Direction 2',
+          title: 'Show the work behind the answer',
+          body: 'Next came a chat with its reasoning beside it: which agents were involved, what each was asked, what came back. In mid-2024 that was new. It still felt like a better ChatGPT, and that wasn’t enough reason to switch.',
+          image: { src: SIGTECH.pivot2Agents, alt: 'Wireframes of a chat with agents, tasks, actions and files in a side panel' },
+        },
+        {
+          label: 'Direction 3',
+          title: 'From talking to delegating',
+          body: 'Pilot logs showed analysts typing the same complex prompts, session after session. They didn’t need a better conversation. They needed work they could set up once and run again. That became Jobs.',
+          image: { src: SIGTECH.pivot3Jobs, alt: 'An exploration of a home page built around workflows, with a live data feed and an activity log' },
+        },
+        {
+          label: 'Reasoning',
+          title: 'Summary first, detail on demand',
+          body: 'Stakeholders wanted all the reasoning on screen. Engineering suggested raw logs. Either would have buried the analyst. I designed a side panel that ticks off each agent’s task as it finishes, with the full detail a click away. In the pilot, 65% of users opened it.',
+          video: {
+            src: SIGTECH.agentsInAction,
+            poster: posterAt(SIGTECH.agentsInAction, '75p'),
+            alt: 'Three tasks completing one after another, each handled by a different agent',
+            width: 800,
+            height: 800,
+          },
+        },
+        {
+          label: 'Verifying',
+          title: 'Check the claim where you doubt it',
+          body: 'The panel wasn’t enough on its own. Doubt arrives at one sentence, halfway through an answer, and leaving to check it breaks the reading. So you highlight the sentence and verify its source right there.',
+          image: { src: SIGTECH.verifySource, alt: 'A highlighted sentence with a menu: verify source, explain context, copy with attribution, report inaccuracy' },
+        },
+        {
+          label: 'Jobs',
+          title: 'Chat to explore, Jobs to repeat',
+          body: 'A job is a workflow you configure once: its inputs, its steps, its schedule. Progress is visible at every stage and you can pause it. Two modes, one product, and something a general chatbot didn’t offer.',
+          image: { src: SIGTECH.jobs, alt: 'A due diligence job running, with four stages of progress and a list of files it still needs' },
+        },
+        {
+          label: 'Shipping',
+          title: 'I stopped handing over frames',
+          body: 'I began pushing small fixes myself in Cursor. When a front-end engineer became unavailable mid-build, I built the new components straight into our UI library, with their states in Storybook. By mid-2025 handoff ran through Figma MCP, and design-to-build cycles were 40% shorter.',
+          image: { src: SIGTECH.shipped, alt: 'The shipped product: a new topic screen, and a chat with its tasks and actions beside it' },
+        },
+        {
+          label: 'Measuring',
+          theme: 'Impact',
+          title: 'What the agents were used for',
+          body: 'I worked with the data team to log which agents people called on during the pilot, and checked it against what they told us. This is one of those views, from autumn 2024.',
+          image: { src: SIGTECH.metabase, alt: 'A Metabase chart of agent tasks by day and agent, September to October 2024' },
+        },
+        {
+          label: 'Impact',
+          title: 'Trust held. The market wasn’t ready.',
+          body: 'MAGIC went from a chat assistant to a financial intelligence platform, and enterprise interest picked up again. It didn’t scale commercially: delegating to agents was still too abstract outside tech, and funding ran short. In B2B, clarity earns trust faster than cleverness.',
+          stats: [
+            { figure: '~24%', title: 'Lower churn', body: 'After the pilot' },
+            { figure: '~39%', title: 'Faster time to insight', body: 'Agent logs against baseline task times' },
+            { figure: '65%', title: 'Opened the reasoning panel', body: 'Of pilot users' },
+          ],
+        },
       ],
     },
   },
@@ -514,12 +729,25 @@ export const PROJECTS: Project[] = [
           body: 'Engineering, subject experts and business stakeholders',
         },
       ],
+      scenes: [1, 2, 2],
+      opening: {
+        video: {
+          src: DELOITTE.nlgFlow,
+          poster: DELOITTE.nlgWizard,
+          alt: 'The Insight Summariser, from project details and uploads to a drafted report',
+          width: 2376,
+          height: 1756,
+        },
+      },
       gallery: [
         { src: DELOITTE.bento, alt: 'Selected work from the Deloitte Innovations team' },
-        { src: DELOITTE.sketches, alt: 'Early sketches from the Innovations team' },
-        { src: DELOITTE.nlgWizard, alt: 'Deloitte Insight Summariser — step one of the five-step drafting wizard' },
         { src: DELOITTE.think, alt: 'Deloitte THiNK, the refreshed knowledge base' },
+        {
+          src: posterAt(DELOITTE.nlgFlow, '85p'),
+          alt: 'A drafted report in the Insight Summariser, with figures highlighted and linked to their sources',
+        },
         { src: DELOITTE.hrAssistant, alt: 'Phone screens for an HR conversational assistant' },
+        { src: DELOITTE.sketches, alt: 'Early sketches from the Innovations team' },
       ],
     },
   },
@@ -570,12 +798,22 @@ export const PROJECTS: Project[] = [
           body: 'Using Framer and Webflow prototypes instead of early builds',
         },
       ],
+      scenes: [1, 2, 2],
+      // No screenshots yet, so the frames carry phrases from the copy above
+      opening: { words: 'Brushh' },
+      words: [
+        'Web products and no-code prototypes',
+        'Founders and small product teams',
+        'Framer and Webflow',
+        'Half the time',
+      ],
     },
   },
+  FITBIT_PROJECT,
 ]
 
-/** The three projects with screenshots — Brushh is not in the Pocket stack. */
-export const STACK_PROJECTS = PROJECTS.filter((p) => p.slug !== 'brushh')
+/** The three client projects with screenshots — Brushh and the rep counter are not in the Pocket stack. */
+export const STACK_PROJECTS = PROJECTS.filter((p) => p.slug !== 'brushh' && p.slug !== 'fitbit')
 
 export function getProject(slug: string): Project | undefined {
   return PROJECTS.find((p) => p.slug === slug)
@@ -591,9 +829,15 @@ export function getSlides(project: Project): CaseSlide[] {
   const { caseStudy } = project
   if (caseStudy.slides && caseStudy.slides.length > 0) return caseStudy.slides
 
+  const themes = { Problem: 'Problem', Solution: 'Design', Result: 'Impact' } as const
   const derived: CaseSlide[] = [
     { label: 'Product', title: project.shortTitle, body: caseStudy.product },
-    ...caseStudy.story.map((block) => ({ label: block.label, title: block.subtitle, body: block.body })),
+    ...caseStudy.story.map((block) => ({
+      label: block.label,
+      theme: themes[block.label],
+      title: block.subtitle,
+      body: block.body,
+    })),
     {
       label: 'Impact',
       title: caseStudy.impactNote ? `What changed, ${caseStudy.impactNote}` : 'What changed',
@@ -601,10 +845,10 @@ export function getSlides(project: Project): CaseSlide[] {
     },
   ]
 
-  return derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i] }))
+  return derived.map((slide, i) => ({ ...slide, image: caseStudy.gallery?.[i], words: caseStudy.words?.[i] }))
 }
 
-/** DoorFeed → SigTech → Deloitte → Brushh → back to DoorFeed. */
+/** DoorFeed → SigTech → Deloitte → Brushh → Rep counter → back to DoorFeed. */
 export function getNextProject(slug: string): Project {
   const index = PROJECTS.findIndex((p) => p.slug === slug)
   return PROJECTS[(index + 1) % PROJECTS.length]
