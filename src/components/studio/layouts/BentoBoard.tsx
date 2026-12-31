@@ -440,6 +440,8 @@ interface Cell {
 
 const W2 = 'bento-w2'
 const W2H2 = 'bento-w2h2'
+/** The full row, for a tile that has no partner once a filter is on. */
+const W4H2 = 'bento-w2h2 bento-w4'
 /** One column, held square by aspect-ratio. */
 const SQ = 'bento-sq'
 
@@ -451,7 +453,8 @@ const SQ = 'bento-sq'
  *   DoorFeed(2×2)  SigTech(2×2)    SigTech(2×2)       Photo(2×2)  Playlist(2)
  *   Photo(2×2)     Deloitte(2)     Deloitte(2×2)      ↑           Off-screen(2)
  *   ↑              Brushh(2)       Brushh(2×2)
- *   Playlist(2)    Off-screen(2)
+ *   Fitbit(2×2)    Playlist(2)     Fitbit(4×2)
+ *   ↑              Off-screen(2)
  *
  * Intro, Clock and Email share the opening row: Intro takes two columns, the
  * other two take one each and are held square (see `.bento-sq`). That fills
@@ -466,15 +469,12 @@ const SQ = 'bento-sq'
  * Photo takes two columns because the photographs are landscape and were being
  * squeezed into a portrait slot.
  *
- * Below that every remaining tile is two columns wide, which is what puts
- * Playlist and Off-screen together on the closing row. Brushh sits ahead of
- * Playlist in the order for that reason alone: it fills the gap beside Photo's
- * second row, and without it Playlist would take that slot and leave Off-screen
- * stranded on a row of its own. Off-screen used to span all four columns; at
- * two it has a partner instead of a band across the foot of the board.
+ * Deloitte and Brushh stack beside Photo, and Playlist and Off-screen stack
+ * beside Fitbit, so both closing blocks are four columns wide with no holes.
+ * Under Work, Fitbit is a fifth tile with no partner, so it takes the full row.
  */
 function useCells(): Cell[] {
-  const [doorfeed, sigtech, deloitte, brushh] = PROJECTS
+  const [doorfeed, sigtech, deloitte, brushh, fitbit] = PROJECTS
 
   return [
     { id: 'intro', category: 'about', span: W2, spanFiltered: W2, node: <IntroTile /> },
@@ -485,6 +485,7 @@ function useCells(): Cell[] {
     { id: 'photo', category: 'about', span: W2H2, spanFiltered: W2H2, node: <PhotoTile /> },
     { id: 'deloitte', category: 'work', span: W2, spanFiltered: W2H2, node: <BentoTile project={deloitte} /> },
     { id: 'brushh', category: 'work', span: W2, spanFiltered: W2H2, node: <BentoTile project={brushh} /> },
+    { id: 'fitbit', category: 'work', span: W2H2, spanFiltered: W4H2, node: <BentoTile project={fitbit} /> },
     { id: 'playlist', category: 'about', span: W2, spanFiltered: W2, node: <PlaylistTile /> },
     { id: 'offscreen', category: 'about', span: W2, spanFiltered: W2, node: <OffScreenTile /> },
   ]
