@@ -1,0 +1,213 @@
+/* One asset's assumptions, opened over its comp sets. */
+
+.assume {
+  position: absolute;
+  inset: 2.6em 14em;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1em;
+  background: #f4f6f6;
+  box-shadow: 0 1.5em 4em rgb(20 23 22 / 0.28);
+}
+
+.assume > header {
+  position: relative;
+  flex: none;
+  padding: 1.3em 1.6em 1.1em;
+  border-bottom: 1px solid var(--line);
+}
+
+.assume > header > .lucide {
+  position: absolute;
+  top: 1.5em;
+  right: 1.5em;
+}
+
+.assume > div {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.assume > footer {
+  display: flex;
+  flex: none;
+  gap: 1.8em;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.9em 1.8em;
+  border-top: 1px solid var(--line);
+}
+
+.assume > footer b {
+  padding: 0.6em 1.3em;
+  border-radius: 0.35em;
+  background: var(--teal);
+  color: #fff;
+}
+
+.motion-pill[data-hover] {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.assume aside {
+  display: grid;
+  flex: none;
+  gap: 1em;
+  align-content: start;
+  width: 17em;
+  padding: 1.2em 1em;
+  border-right: 1px solid var(--line);
+  background: #fff;
+}
+
+.assume aside p {
+  padding: 0.42em 0.6em;
+  border-radius: 0.3em;
+  color: var(--soft);
+}
+
+.assume aside h6 {
+  padding: 0 0.7em 0.3em;
+}
+
+.assume aside [data-on] {
+  background: #cfe7e6;
+  box-shadow: inset 0.15em 0 var(--teal-ink);
+  color: inherit;
+}
+
+.assume-fields {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  align-items: center;
+  padding: 0.6em 1.8em 1em;
+}
+
+.assume-fields > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 14em 4em 5em;
+  gap: 0.8em;
+  align-items: center;
+  align-self: stretch;
+}
+
+.assume-fields > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.assume-fields .motion-chip {
+  margin-left: 0.4em;
+}
+
+.assume-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.7em;
+  padding: 0 0.9em;
+  border: 1px solid var(--line);
+  border-radius: 0.35em;
+  background: #fff;
+}
+
+.assume-input[data-kind='text'],
+.assume-input[data-kind='plain'] {
+  justify-content: flex-end;
+}
+
+.assume-input[data-kind='plain'] {
+  border-color: transparent;
+  background: none;
+  font-weight: 600;
+}
+
+.assume-input[data-focus] {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 0.2em rgb(75 166 165 / 0.2);
+}
+
+/* Opens upwards, as there is little room under the field */
+.assume-menu {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: calc(100% + 0.4em);
+  left: 0;
+  padding: 0.3em;
+  border: 1px solid var(--line);
+  border-radius: 0.6em;
+  background: #fff;
+  box-shadow: 0 0.8em 2em rgb(20 23 22 / 0.16);
+}
+
+.assume-menu span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5em 0.7em;
+  border-radius: 0.4em;
+}
+
+.assume-menu [data-on] {
+  background: var(--teal-soft);
+}
+
+.assume-reset {
+  grid-column: 4;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.assume-reset em {
+  font-style: normal;
+}
+
+@media (max-width: 899px) {
+  .comps-actions .motion-pill {
+    padding-block: 0.35em;
+  }
+
+  .assume {
+    inset: 1em 0.8em;
+  }
+
+  .assume aside,
+  .assume-reset em,
+  .assume-fields .motion-soft,
+  /* Acquisition date, exit date and market: fewer rows fit */
+  .assume-fields > div:is(:nth-child(7), :nth-child(9), :nth-child(11)) {
+    display: none;
+  }
+
+  .assume > header {
+    padding: 1em 1.1em 0.8em;
+  }
+
+  .assume > header .motion-soft {
+    font-size: 0.86em;
+  }
+
+  .assume-fields {
+    padding: 0.5em 1.1em;
+  }
+
+  .assume-fields > div {
+    grid-template-columns: 1fr 9.6em 1.2em;
+    gap: 0.6em;
+  }
+
+  .assume-fields .motion-chip {
+    display: table;
+    margin: 0.15em 0 0;
+  }
+
+  .assume-reset {
+    grid-column: 3;
+  }
+}

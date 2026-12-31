@@ -1,0 +1,977 @@
+/* The opening's screens. Shares its colours and parts with motion.css. */
+
+.journey {
+  position: absolute;
+  inset: 0;
+}
+
+.journey-pointer {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+}
+
+.journey-pointer svg {
+  position: relative;
+  width: 1.7em;
+  height: 2.1em;
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.journey-pointer i {
+  position: absolute;
+  top: -2em;
+  left: -2em;
+  width: 4em;
+  height: 4em;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+/* ── Assets ───────────────────────────────────────────────────────────────── */
+
+.journey-assets,
+.journey-asset {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  background: #eff2f1;
+}
+
+.journey-assets > aside {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1em;
+  width: 17.9em;
+  padding: 1.5em 0.7em;
+  background: #fff;
+  box-shadow: 0 0 2.5em rgb(20 23 22 / 0.07);
+}
+
+.journey-assets > aside > p:first-child {
+  padding-inline: 0.4em;
+}
+
+.journey-link {
+  padding-left: 0.8em;
+}
+
+.journey-menu {
+  position: absolute;
+  top: 11.9em;
+  right: 0.7em;
+  left: 0.7em;
+  padding: 0.3em;
+  border: 1px solid var(--line);
+  border-radius: 0.7em;
+  background: #fff;
+  box-shadow: 0 0.8em 2em rgb(20 23 22 / 0.12);
+  transform-origin: top;
+}
+
+.journey-menu p {
+  display: flex;
+  gap: 0.9em;
+  align-items: center;
+  padding: 0.45em 0.7em;
+  border-radius: 0.5em;
+}
+
+.journey-menu [data-on] {
+  background: var(--teal-soft);
+}
+
+.journey-menu small {
+  display: block;
+}
+
+.journey-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.1em;
+  min-width: 0;
+  padding: 1.7em 3em 0;
+}
+
+.journey-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7em;
+}
+
+.journey-stats p {
+  padding: 0.7em 1em;
+}
+
+.journey-stats :is(small, b) {
+  display: block;
+}
+
+.journey-stats b {
+  font-size: 1.3em;
+}
+
+.journey-toolbar {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  padding: 0.8em 1.1em;
+  border-radius: 1.4em;
+}
+
+.journey-toolbar span {
+  padding: 0.55em 0.9em;
+  border: 1px solid #a9b3b1;
+  border-radius: 0.7em;
+  white-space: nowrap;
+}
+
+.journey-toolbar span:last-child {
+  flex: 1;
+  max-width: 17em;
+  margin-left: auto;
+  color: var(--soft);
+}
+
+.journey-all {
+  overflow: hidden;
+  border-bottom: 0;
+  background: none;
+}
+
+.journey-all > p {
+  padding: 0.8em 1.2em;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.journey-all > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 17em;
+  gap: 0.9em;
+  padding: 1.1em;
+}
+
+.journey-new {
+  display: grid;
+  gap: 0.4em;
+  align-content: center;
+  justify-items: center;
+  border: 1px dashed #9fabaa;
+  background: #e4e9e8;
+  font-weight: 500;
+}
+
+.journey-new b,
+.journey-rail b {
+  display: grid;
+  place-items: center;
+  width: 2.7em;
+  height: 2.7em;
+  border-radius: 50%;
+  background: var(--teal-ink);
+  color: #fff;
+}
+
+.journey-all article {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  padding: 1.2em;
+}
+
+.journey-all article[data-on] {
+  border-color: var(--teal);
+}
+
+.journey-all article > small:last-child {
+  margin-top: auto;
+}
+
+.journey-roll {
+  margin: 0.8em -1.2em 0;
+  padding: 0.6em 1.2em;
+  border-top: 1px solid var(--line);
+  background: #f3f6f5;
+  color: var(--soft);
+}
+
+.journey-roll[data-done] {
+  color: var(--teal-ink);
+}
+
+/* ── One asset ────────────────────────────────────────────────────────────── */
+
+.journey-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1.7em;
+  align-items: center;
+  width: 3.3em;
+  padding-top: 1.5em;
+  border-right: 1px solid var(--line);
+  background: #fff;
+}
+
+.journey-rail [data-on] {
+  margin-block: -0.6em;
+  padding: 0.6em;
+  border-radius: 0.6em;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+
+.journey-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.journey-main > header {
+  display: grid;
+  flex: none;
+  gap: 1.2em;
+  justify-items: start;
+  padding: 1.5em 1.8em 0;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.journey-main > header {
+  position: relative;
+}
+
+/* Beside the name, so the line under it can run the full width */
+.journey-main > header .motion-actions {
+  position: absolute;
+  top: 1.6em;
+  right: 1.6em;
+}
+
+.journey-main header .motion-serif {
+  margin-block: 0.25em;
+}
+
+.motion-screen .journey-main > header > .motion-nav {
+  padding-top: 0;
+}
+
+.journey-kind .motion-chip {
+  margin-right: 0.5em;
+}
+
+/* ── Overview ─────────────────────────────────────────────────────────────── */
+
+.journey-overview {
+  display: grid;
+  gap: 1.3em;
+  align-content: start;
+  padding: 1.8em 7em 0;
+}
+
+.journey-overview > section {
+  padding: 1.3em;
+}
+
+.journey-bar {
+  display: block;
+  overflow: hidden;
+  height: 0.28em;
+  margin: 1.2em 0;
+  border-radius: 99px;
+  background: #e4e8e7;
+}
+
+.journey-bar i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  transform-origin: left;
+}
+
+
+.journey-overview .journey-next {
+  padding: 0.8em 1em;
+  border: 1px solid #b7dad9;
+  border-radius: 0.6em;
+  background: #f2f9f9;
+}
+
+.journey-next small {
+  display: block;
+  color: var(--teal-ink);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.journey-next .motion-button {
+  padding-block: 0.35em;
+}
+
+.journey-overview ol {
+  display: grid;
+  gap: 1.15em;
+  margin-top: 1.2em;
+  list-style: none;
+}
+
+.journey-overview li {
+  display: flex;
+  gap: 0.9em;
+}
+
+.journey-overview li > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: #e8ecea;
+  color: var(--soft);
+}
+
+.journey-overview li > i[data-done] {
+  background: var(--teal-ink);
+  color: #fff;
+}
+
+.journey-overview li > i[data-next] {
+  background: #fff;
+  box-shadow: inset 0 0 0 0.14em var(--teal);
+  color: var(--teal-ink);
+}
+
+.journey-overview li small {
+  display: block;
+}
+
+.journey-overview li .motion-pill {
+  display: inline-block;
+  margin-top: 0.6em;
+  padding: 0.25em 0.8em;
+}
+
+.journey-location > div {
+  display: grid;
+  grid-template-columns: 1fr 30em;
+  gap: 1.8em;
+  margin-top: 0.9em;
+}
+
+.journey-location dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75em 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.journey-location dl > div + div dt {
+  color: var(--soft);
+}
+
+.journey-location dd {
+  font-weight: 400;
+}
+
+.motion-screen .journey-location img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  border-radius: 0.5em;
+  box-shadow: none;
+}
+
+/* ── The agent's progress ─────────────────────────────────────────────────── */
+
+.journey-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1em;
+  width: 26em;
+  padding: 1.3em 1.2em;
+  border-left: 1px solid var(--line);
+  background: #fff;
+}
+
+.journey-panel section {
+  overflow: hidden;
+}
+
+.journey-panel section > p {
+  display: flex;
+  gap: 0.7em;
+  padding: 0.7em 0.9em;
+  color: var(--soft);
+}
+
+.journey-panel section > p + p {
+  border-top: 1px solid var(--line);
+  background: #f3f6f5;
+}
+
+.journey-panel section > p:first-child,
+.journey-panel section [data-done] {
+  color: var(--ink);
+}
+
+.journey-panel section > p > .lucide {
+  color: var(--teal-ink);
+}
+
+.journey-panel section > p > i {
+  margin-top: 0.2em;
+}
+
+.journey-panel section > p > span > small {
+  display: block;
+}
+
+.journey-todo {
+  width: 0.9em;
+  height: 0.9em;
+  border: 0.1em solid #9fabaa;
+  border-radius: 50%;
+}
+
+.journey-thinking .motion-logo {
+  width: 1.9em;
+  height: 2.1em;
+  fill: var(--teal);
+}
+
+.journey-panel > div:last-child {
+  display: grid;
+  gap: 1em;
+  margin-top: auto;
+}
+
+.journey-panel .motion-card:last-child {
+  padding: 1.6em 1.8em 1.2em;
+  border-radius: 2em;
+  box-shadow: 0 0.6em 2em rgb(20 23 22 / 0.07);
+}
+
+.journey-panel .motion-card:last-child p {
+  margin-top: 2em;
+}
+
+.journey-panel .motion-card:last-child b {
+  padding: 0.45em 0.6em;
+  border-radius: 0.5em;
+  background: #9fabaa;
+  color: #fff;
+}
+
+/* ── Comparables and Financials ───────────────────────────────────────────── */
+
+/* One line, cut short when the page is narrow */
+.journey-note {
+  flex: none;
+  overflow: hidden;
+  padding: 0.65em 0.9em;
+  border: 1px solid #b7dad9;
+  border-radius: 0.6em;
+  background: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journey-note i,
+.journey-scoring::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.6em;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.motion-body > .motion-card,
+.journey-pair > .motion-card {
+  padding: 1.1em 1.3em;
+}
+
+.motion-body .motion-card strong,
+.journey-build strong {
+  margin-right: 0.6em;
+}
+
+.motion-body .motion-card > .motion-range {
+  margin-block: 1.3em 1em;
+}
+
+.journey-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9em;
+}
+
+.journey-figures {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  min-height: 3.4em;
+  color: var(--soft);
+  font-size: 0.93em;
+}
+
+.journey-figures b {
+  display: block;
+  color: var(--ink);
+  font-size: 1.15em;
+}
+
+.journey-figures > :nth-child(2) {
+  color: var(--teal-ink);
+  text-align: center;
+}
+
+.journey-figures > :nth-child(2) b {
+  color: inherit;
+  font-size: 1.7em;
+  line-height: 1.15;
+}
+
+.journey-figures > :last-child {
+  justify-self: end;
+  text-align: right;
+}
+
+.journey-assumptions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.9em;
+}
+
+.journey-assumptions .motion-card {
+  padding: 0.9em 1.1em;
+}
+
+.journey-assumptions dt {
+  color: var(--soft);
+  font-size: 0.8em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.journey-assumptions dd {
+  margin-top: 0.2em;
+  font-size: 1.15em;
+}
+
+.journey-more {
+  padding: 0.4em 0.9em;
+}
+
+.journey-build {
+  display: grid;
+  gap: 1em;
+  align-content: start;
+  justify-items: start;
+}
+
+.journey-build > .motion-between {
+  width: calc(100% + 2.6em);
+  margin-inline: -1.3em;
+  padding: 0 1.3em 1em;
+  border-bottom: 1px solid var(--line);
+}
+
+.journey-build strong {
+  white-space: nowrap;
+}
+
+.journey-build .motion-button {
+  padding-block: 0.4em;
+}
+
+.journey-lines {
+  display: grid;
+  gap: 0.7em;
+}
+
+.journey-lines .motion-blank:first-child {
+  height: 2em;
+}
+
+/* ── The evidence ─────────────────────────────────────────────────────────── */
+
+.journey-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+
+.journey-sheet {
+  position: absolute;
+  inset: 0 0 0 4.4em;
+}
+
+.journey-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  height: 100%;
+  background: #eff2f1;
+}
+
+.journey-evidence > header {
+  flex: none;
+  height: 3.4em;
+  padding: 0 1.3em;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.journey-evidence > header p,
+.journey-run p {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+
+.journey-evidence > header p > span:first-child {
+  display: inline-block;
+}
+
+.journey-facts {
+  display: grid;
+  flex: none;
+  grid-template-columns: 21.5em 1fr;
+  gap: 0.7em;
+  padding-inline: 1.2em;
+}
+
+.journey-facts > section {
+  padding: 1.1em 1.4em 0.9em;
+}
+
+.journey-facts .motion-range {
+  margin-top: 0.5em;
+}
+
+.journey-facts .journey-figures {
+  font-size: 0.86em;
+}
+
+.journey-run {
+  position: relative;
+  display: flex;
+  gap: 2.5em;
+  align-items: center;
+  overflow: hidden;
+}
+
+.journey-run .motion-pill {
+  margin-left: auto;
+}
+
+.journey-run .motion-sweep {
+  inset-block: auto 0;
+  height: 0.2em;
+}
+
+.journey-run .journey-scoring {
+  gap: 0;
+  font-weight: 600;
+}
+
+.journey-dots {
+  display: inline-flex;
+  gap: 0.25em;
+}
+
+.journey-dots i {
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.journey-run .journey-filters {
+  gap: 1.6em;
+  margin-top: 0.6em;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.journey-filters b {
+  color: var(--ink);
+}
+
+.journey-results {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 26em;
+  gap: 0.7em;
+  min-height: 0;
+  padding: 0 1.2em 1em;
+}
+
+.journey-browse {
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--teal);
+  border-radius: 99px;
+  background: #f2f9f9;
+  color: var(--teal-ink);
+  white-space: nowrap;
+}
+
+.journey-evidence .motion-tabs .motion-pill {
+  margin-left: auto;
+  color: var(--soft);
+}
+
+.journey-evidence .motion-row {
+  grid-template-columns: 3.4em 1.2fr 1.1fr 9.6em 3.8em 5em 3.6em 3.8em;
+}
+
+.journey-evidence .motion-row > :nth-child(n + 5) {
+  text-align: right;
+}
+
+.journey-evidence .motion-head {
+  gap: 0.9em;
+}
+
+.journey-evidence .motion-head .lucide {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.journey-evidence .motion-rows .motion-row {
+  height: 3.4em;
+  border-bottom: 1px solid var(--line);
+}
+
+.journey-evidence .motion-row[data-hover] {
+  background: #f0f6f5;
+}
+
+.journey-evidence .motion-row > small {
+  line-height: 1.25;
+}
+
+.journey-evidence .motion-row small b {
+  color: var(--teal-ink);
+}
+
+.journey-evidence .motion-row > .motion-blank {
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 50%;
+}
+
+/* The product shows this plain ground, with the building marked, until pins arrive */
+.journey-map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.8em;
+  background: #f5f6f6;
+}
+
+.journey-map > i,
+.journey-map > b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.journey-map > i {
+  width: 17em;
+  height: 17em;
+  border: 0.12em solid var(--teal);
+  border-radius: 50%;
+  background: rgb(75 166 165 / 0.12);
+}
+
+.journey-map > b {
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--ink);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.journey-map .motion-pill {
+  position: absolute;
+  top: 0.6em;
+  right: 0.6em;
+}
+
+.journey-zoom {
+  position: absolute;
+  right: 0.7em;
+  bottom: 3.6em;
+  display: grid;
+  gap: 0.9em;
+  padding: 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 0.5em;
+  background: #fff;
+}
+
+.journey-map > small {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.7em 0.9em;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .journey-pointer,
+  .journey-rail,
+  .journey-panel,
+  .journey-stats,
+  .journey-views,
+  .journey-toolbar,
+  .journey-link,
+  .journey-location,
+  .journey-map,
+  .journey-browse,
+  .journey-more,
+  .journey-evidence > header .motion-chip,
+  .motion-body > .motion-between > .motion-pill,
+  .journey-build .motion-chip:not([data-agent]),
+  .journey-build .motion-button,
+  .journey-run > :nth-child(n + 2):not(.motion-sweep),
+  .journey-page > .motion-between .motion-button,
+  .journey-assets > aside > .motion-pill,
+  .journey-assets > aside > p:first-child .lucide,
+  .journey-main header .motion-actions,
+  .journey-overview li .motion-pill,
+  .journey-main .motion-body > .motion-between .motion-actions:not(.comps-actions),
+  .comps-actions .motion-button,
+  .journey-evidence .motion-row > :nth-child(3),
+  .journey-evidence .motion-row > :nth-child(4),
+  .journey-evidence .motion-row > :nth-child(n + 6) {
+    display: none !important;
+  }
+
+  .journey-assets {
+    flex-direction: column;
+  }
+
+  .journey-assets > aside {
+    z-index: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.9em 1em;
+  }
+
+  .journey-menu {
+    top: 4em;
+    right: 1em;
+    left: auto;
+    width: 14em;
+  }
+
+  .journey-page {
+    padding: 1.2em 1em 0;
+  }
+
+  .journey-all > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7em;
+    padding: 0.7em;
+  }
+
+  .journey-main > header {
+    padding: 1em 1.1em 0.4em;
+  }
+
+  .journey-main header .motion-soft:first-child {
+    display: none;
+  }
+
+  .journey-kind {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+  }
+
+  .journey-overview {
+    padding: 0.9em 1em;
+  }
+
+  .journey-pair,
+  .journey-facts,
+  .journey-results {
+    grid-template-columns: 1fr;
+  }
+
+  .journey-pair {
+    gap: 0.7em;
+  }
+
+  .motion-body > .motion-card,
+  .journey-pair > .motion-card {
+    padding: 0.8em 1em;
+  }
+
+  .motion-body .motion-card > .motion-range {
+    margin-block: 0.8em 0.5em;
+  }
+
+  .motion-body > h6 {
+    display: none;
+  }
+
+  .journey-assumptions {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6em;
+  }
+
+  .journey-build {
+    grid-template-columns: 1fr auto;
+    gap: 0.6em;
+    align-items: center;
+  }
+
+  .journey-evidence > header strong {
+    white-space: nowrap;
+  }
+
+  .journey-build > .motion-between {
+    padding: 0;
+    border: 0;
+    width: 100%;
+    margin: 0;
+  }
+
+  .journey-lines .motion-blank:nth-child(n + 2) {
+    display: none;
+  }
+
+  .journey-lines .motion-blank:first-child {
+    height: 1em;
+  }
+
+  .journey-sheet {
+    left: 0;
+  }
+
+  .journey-evidence .motion-row {
+    grid-template-columns: 3.4em 1fr 4.4em;
+  }
+}

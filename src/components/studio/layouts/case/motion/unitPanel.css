@@ -1,0 +1,109 @@
+/* One listing's details, opened from its row. */
+
+.unit-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: 33em;
+  padding: 1.1em 1.4em;
+  background: #fff;
+  box-shadow: 0 0 3em rgb(20 23 22 / 0.16);
+  font-size: 1.14em;
+}
+
+.unit-why {
+  display: grid;
+  gap: 0.6em;
+  padding: 0.9em 1em;
+  border: 1px solid #efcfa9;
+  border-radius: 0.8em;
+  background: #fdf3e6;
+  color: #8f4e10;
+}
+
+.unit-why .motion-label {
+  color: inherit;
+}
+
+.unit-why .motion-chip {
+  background: #fff;
+  font-weight: 600;
+}
+
+.unit-name {
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.unit-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+}
+
+.unit-facts p {
+  padding: 0.7em 1em;
+}
+
+.unit-facts b {
+  display: block;
+  font-size: 1.25em;
+}
+
+.unit-panel dl {
+  overflow: hidden;
+}
+
+.unit-panel dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.52em 1em;
+}
+
+.unit-panel dl div + div {
+  border-top: 1px solid var(--line);
+}
+
+.unit-panel dt {
+  color: var(--soft);
+}
+
+.unit-panel dt .lucide {
+  margin-right: 0.45em;
+}
+
+.journey-sheet > .motion-app {
+  background: #eff2f1;
+}
+
+.motion-set[data-hover] {
+  border-color: var(--teal);
+  box-shadow: 0 0.4em 1.4em rgb(20 23 22 / 0.1);
+}
+
+.motion-app .motion-rows .motion-row[data-hover] {
+  background: var(--teal-soft);
+}
+
+@media (max-width: 899px) {
+  .unit-panel {
+    gap: 0.6em;
+    width: 100%;
+    padding: 0.8em 1em;
+    font-size: 1em;
+  }
+
+  .unit-why {
+    padding: 0.7em 0.9em;
+  }
+
+  .unit-facts p {
+    padding: 0.4em 0.9em;
+  }
+
+  .unit-panel dl div {
+    padding-block: 0.32em;
+  }
+}

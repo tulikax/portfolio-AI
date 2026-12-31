@@ -1,0 +1,293 @@
+/* A unit roll being read and drawn as a building. Colour says how many bedrooms. */
+
+.roll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.7em;
+  min-height: 0;
+  padding: 0.9em 1.4em;
+}
+
+.roll-ready {
+  display: flex;
+  flex: none;
+  gap: 1.4em;
+  align-items: center;
+  padding: 0.35em 1.4em;
+}
+
+.roll-ready .journey-bar {
+  flex: 1;
+}
+
+.roll > .motion-between {
+  flex: none;
+}
+
+.roll > .motion-between small {
+  margin-left: 0.9em;
+}
+
+.roll dl {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.roll dt {
+  color: var(--soft);
+  font-size: 0.86em;
+}
+
+.roll dd {
+  font-size: 1.25em;
+}
+
+.roll-mix {
+  display: flex;
+  flex: none;
+  gap: 0.6em;
+  align-items: center;
+}
+
+.roll-mix .motion-pill {
+  padding: 0.35em 0.9em;
+}
+
+.roll-mix > small {
+  margin-left: auto;
+}
+
+[data-beds] {
+  --dot: #3f9277;
+  --home: #dcece4;
+  --edge: #9dc4b2;
+}
+
+[data-beds='2'] {
+  --dot: #4f7ca6;
+  --home: #dbe6ee;
+  --edge: #a2bccf;
+}
+
+[data-beds='3'] {
+  --dot: #8069ab;
+  --home: #e5dfec;
+  --edge: #bbaccf;
+}
+
+[data-beds] i {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.roll-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 0.8em;
+  background: #f4f7f6;
+}
+
+.roll-drop,
+.roll-sheet,
+.roll-building {
+  position: absolute;
+  inset: 0;
+}
+
+.roll-drop {
+  display: grid;
+  gap: 0.6em;
+  place-content: center;
+  justify-items: center;
+  border: 0.15em dashed #a9b3b1;
+  border-radius: 0.8em;
+  color: var(--soft);
+}
+
+.roll-drop[data-over] {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+
+.roll-file {
+  position: absolute;
+  top: 38em;
+  left: 46em;
+  padding: 0.7em 1.1em;
+  border: 1px solid var(--line);
+  border-radius: 0.7em;
+  background: #fff;
+  box-shadow: 0 0.8em 2em rgb(20 23 22 / 0.18);
+  font-weight: 500;
+}
+
+.roll-file .lucide {
+  color: var(--teal-ink);
+}
+
+.roll-sheet {
+  display: grid;
+  grid-auto-rows: 1fr;
+  overflow: hidden;
+  border: 1px solid #cfd6d4;
+  border-radius: 0.8em;
+  background: #fff;
+}
+
+.roll-sheet p {
+  display: grid;
+  grid-template-columns: 3.4em repeat(4, 1fr);
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+
+.roll-sheet p > * {
+  display: flex;
+  align-items: center;
+  padding: 0 0.8em;
+  border-right: 1px solid var(--line);
+}
+
+.roll-sheet p:first-child > *,
+.roll-sheet p > :first-child {
+  justify-content: center;
+  background: #f0f3f2;
+  color: var(--soft);
+}
+
+.roll-sheet [data-read] {
+  background: var(--teal-soft);
+}
+
+.roll-building {
+  display: grid;
+  grid-auto-rows: 1fr;
+  padding: 0.6em;
+}
+
+.roll-floor {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: 1em;
+  align-items: center;
+  border-radius: 0.5em;
+}
+
+.roll-floor[data-hover] {
+  background: #dfe7e5;
+}
+
+/* The ground floor sits below the street line */
+.roll-floor:last-child {
+  border-top: 1px dashed #b9c3c1;
+  border-radius: 0;
+}
+
+.roll-floor > span {
+  text-align: right;
+}
+
+.roll-floor > span :is(b, small) {
+  display: block;
+  font-size: 0.82em;
+}
+
+.roll-floor > div {
+  display: flex;
+  gap: 0.35em;
+  height: 84%;
+}
+
+.roll-floor > div > span {
+  flex: none;
+  overflow: hidden;
+  border: 1px dashed var(--edge);
+  border-radius: 0.4em;
+  background: var(--home);
+}
+
+.roll-floor > div > span > span {
+  display: block;
+  padding: 0.2em 0.6em;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: opacity 260ms ease;
+}
+
+.roll-floor em {
+  font-style: normal;
+}
+
+.roll-floor > div small {
+  display: block;
+}
+
+.roll-floor [data-dim] {
+  --home: #edf0ef;
+  --edge: #d3dad8;
+  --dot: #c3cbc9;
+
+  color: #9aa3a1;
+}
+
+.roll-floor [data-dim] small {
+  color: inherit;
+}
+
+@media (max-width: 899px) {
+  .roll-ready,
+  .roll > .motion-between > .motion-pill,
+  .roll-mix > small,
+  .roll-mix > .motion-switch,
+  .roll-floor > span small,
+  .roll-floor > div small,
+  .roll-floor > div i,
+  .roll-floor em {
+    display: none;
+  }
+
+  .roll {
+    gap: 0.6em;
+    padding: 0.8em;
+  }
+
+  .roll-file {
+    top: 20.5em;
+    left: 10em;
+  }
+
+  .roll-floor {
+    grid-template-columns: 4.2em minmax(0, 1fr);
+    gap: 0.5em;
+  }
+
+  .roll-floor > div {
+    gap: 0.15em;
+  }
+
+  .roll-floor > div > span > span {
+    padding: 0.3em 0;
+    text-align: center;
+  }
+
+  .roll-sheet p {
+    grid-template-columns: 2em 1.4fr repeat(3, 1fr);
+  }
+
+  .roll-sheet p > * {
+    padding: 0 0.4em;
+    font-size: 0.86em;
+  }
+
+  .roll-sheet p:nth-child(n + 13) {
+    display: none;
+  }
+}
