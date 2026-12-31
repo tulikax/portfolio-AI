@@ -423,7 +423,7 @@ body .pocket--static * {
 /* ── Case study deck ──────────────────────────────────────────────────────── */
 
 /**
- * The header and the deck share exactly one screen. `clip` rather than
+ * The bar and the deck share exactly one screen. `clip` rather than
  * `hidden` on both axes: the thumbnail row is meant to be cut by the bottom
  * edge, and a flung card must not widen the page, but neither should make a
  * scroll container.
@@ -433,11 +433,6 @@ body .pocket--static * {
   flex-direction: column;
   height: 100svh;
   overflow: clip;
-}
-
-/* Auto inline margins would otherwise shrink the header to its content in a flex column */
-.case-full > header {
-  width: 100%;
 }
 
 .case-full-main {
@@ -462,7 +457,15 @@ body .pocket--static * {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  padding-bottom: 10px;
+  padding: 10px var(--space-deck-face-pad);
+}
+
+.case-deck-bar-start {
+  /* Lines up with the card's text. Set here, not on the bar, to keep the count centred */
+  padding-inline-start: clamp(4px, 1vw, 12px);
+  display: flex;
+  align-items: center;
+  gap: 28px;
 }
 
 .case-deck-bar-end {
@@ -1471,20 +1474,56 @@ body[data-studio-theme='dark'] .case-visual {
   color: var(--color-muted);
 }
 
-.case-back {
-  display: inline-block;
-  padding-block: 6px;
+/* Scoped to outrank the inherited link colour */
+.studio-alt .case-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   font-size: 15px;
   color: var(--color-muted);
+  white-space: nowrap;
   text-decoration: none;
   transition: color var(--duration-base) var(--ease-out);
 }
 
-.case-back:hover {
+.case-bar-company {
   color: var(--color-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+}
+
+.case-bar-arrow {
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+.case-bar-wordmark {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-ink);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .studio-alt .case-bar-link:hover {
+    color: var(--color-ink);
+  }
+
+  .case-bar-link:hover .case-bar-arrow--back {
+    transform: translateX(-3px);
+  }
+
+  .case-bar-link:hover .case-bar-arrow--next {
+    transform: translateX(3px);
+  }
+}
+
+/* No room for all four on a phone. The back link already goes home. */
+@media (max-width: 699.98px) {
+  .case-bar-wordmark,
+  .case-bar-kicker {
+    display: none;
+  }
 }
 
 /* ── Deck tweak panel ─────────────────────────────────────────────────────── */
@@ -1630,47 +1669,6 @@ body[data-studio-theme='dark'] .case-visual {
 @media (prefers-reduced-motion: reduce) {
   .deck-tweaks-panel {
     animation-name: none;
-  }
-}
-
-/* Tinted with the next project's colour, so it previews where it goes */
-.case-next {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px 7px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--tint);
-  color: var(--color-ink);
-  font-size: 14px;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.case-next-kicker {
-  color: var(--color-muted);
-}
-
-.case-next-arrow {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
-  font-size: 12px;
-  transition: transform var(--duration-hover) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .case-next:hover .case-next-arrow {
-    transform: translateX(2px);
-  }
-}
-
-@media (max-width: 559.98px) {
-  .case-next-kicker {
-    display: none;
   }
 }
 

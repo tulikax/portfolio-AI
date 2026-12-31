@@ -227,14 +227,14 @@ function CardFace({
  */
 export default function CaseDeck({
   project,
-  header,
   heading,
+  wordmark,
   back,
   next,
 }: {
   project: Project
-  header: ReactNode
   heading: ReactNode
+  wordmark: ReactNode
   back: ReactNode
   next: ReactNode
 }) {
@@ -352,7 +352,10 @@ export default function CaseDeck({
       onTouchEnd={handleTouchEnd}
     >
       <div className="case-deck-bar">
-        <div className="case-deck-bar-start">{back}</div>
+        <div className="case-deck-bar-start">
+          {wordmark}
+          {back}
+        </div>
         <span className="case-deck-count" aria-live="polite">
           <span className="studio-alt-sr">Card </span>
           {pad(index + 1)}
@@ -456,7 +459,6 @@ export default function CaseDeck({
 
   return (
     <div className="case-full">
-      {header}
       <main className="case-full-main">
         {heading}
         {deck}

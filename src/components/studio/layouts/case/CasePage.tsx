@@ -26,9 +26,23 @@ function BackLink({ slug }: { slug: string }) {
     <Link
       to={{ pathname: '/studio', search: layout ? `?layout=${layout}` : '' }}
       state={{ scrollToProject: slug }}
-      className="case-back"
+      className="case-bar-link"
     >
-      Back to all work
+      <span aria-hidden="true" className="case-bar-arrow case-bar-arrow--back">
+        ←
+      </span>
+      All work
+    </Link>
+  )
+}
+
+/** Shares the deck's one bar with the back link, so the page has a single header. */
+function Wordmark() {
+  const layoutSearch = useLayoutSearch()
+
+  return (
+    <Link to={`/studio${layoutSearch}`} className="case-bar-wordmark">
+      Tulika Singh
     </Link>
   )
 }
@@ -61,15 +75,16 @@ function NextProject({ slug }: { slug: string }) {
   return (
     <Link
       to={`/studio/${next.slug}${layoutSearch}`}
-      className="case-next studio-alt-press"
+      className="case-bar-link"
       aria-label={`Next project: ${next.company}, ${next.shortTitle}`}
-      style={{ ['--tint' as string]: `var(--tint-${next.tint})` }}
     >
-      <span aria-hidden="true" className="case-next-kicker">
+      <span aria-hidden="true" className="case-bar-kicker">
         Next project
       </span>
-      <span aria-hidden="true">{next.company}</span>
-      <span aria-hidden="true" className="case-next-arrow">
+      <span aria-hidden="true" className="case-bar-company">
+        {next.company}
+      </span>
+      <span aria-hidden="true" className="case-bar-arrow case-bar-arrow--next">
         →
       </span>
     </Link>
@@ -83,7 +98,7 @@ function CaseNotFound() {
 
   return (
     <div className="studio-alt">
-      <SiteHeader />
+      <SiteHeader nav={false} />
       <main style={container}>
         <h1
           style={{
@@ -123,8 +138,8 @@ export default function CasePage({ slug }: { slug: string }) {
       <CaseDeck
         key={project.slug}
         project={project}
-        header={<SiteHeader />}
         heading={<CaseHeading project={project} />}
+        wordmark={<Wordmark />}
         back={<BackLink slug={project.slug} />}
         next={<NextProject slug={slug} />}
       />
