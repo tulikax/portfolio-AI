@@ -63,6 +63,21 @@ export function posterFor(videoUrl: string): string {
 }
 
 /**
+ * A frame from part-way through a video, given its URL: `posterAt(url, '75p')`.
+ *
+ * For clips that fade in, where the first frame is blank.
+ */
+export function posterAt(videoUrl: string, at: string): string {
+  return `${videoUrl.replace('f_mp4,q_auto', `so_${at},f_auto,q_auto`)}.jpg`
+}
+
+/** An image cropped to a region before it is sized, in the original's pixels. */
+function cropped(id: string, crop: { x: number; y: number; w: number; h: number }): string {
+  const { x, y, w, h } = crop
+  return `${BASE}/image/upload/c_crop,x_${x},y_${y},w_${w},h_${h}/f_auto,q_auto:best/${id}`
+}
+
+/**
  * Poster frame for a video, taken at the first frame (`so_0`).
  *
  * Videos that only start on scroll need something to show before they do,
@@ -93,6 +108,13 @@ export const SIGTECH = {
 
   /** Pivot 1 — multiple GPTs inside the existing IDE. */
   pivot1: img('starting_point_or_pivot_1_-_Multiple_GPTs_within_existing_IDE'),
+  /** The same wireframes without the empty canvas above and below. */
+  pivot1Trimmed: cropped('starting_point_or_pivot_1_-_Multiple_GPTs_within_existing_IDE', {
+    x: 0,
+    y: 100,
+    w: 1996,
+    h: 1560,
+  }),
   /** Pivot 2 — fully chat based. */
   pivot2: img('pivot_2_fully_chat_based'),
   pivot2Agents: img('pivot_2.2_-_thikning_about_agent_use_in_real_life'),
@@ -216,6 +238,8 @@ export const OLD_PLATFORM = {
   dataroom: img('dataroom'),
   /** PostHog session review — rage clicks concentrated in the comparables area. */
   posthog: img('old_platform_-_posthog_review'),
+  /** The event list alone, without the empty replay pane to its left. */
+  posthogEvents: cropped('old_platform_-_posthog_review', { x: 1015, y: 0, w: 1079, h: 938 }),
 } as const
 
 /** The shipped platform improvements — the unglamorous first workstream. */
