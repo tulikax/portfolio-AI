@@ -3,8 +3,8 @@ import PocketStage from './PocketStage'
 import ProjectLinks from './ProjectLinks'
 
 /**
- * Layout 1 — a vertical run of the three projects with screenshots, one per
- * viewport. Brushh has no screenshot, so it is not in this layout.
+ * Layout 1 — a vertical run of the three full case studies, one per
+ * viewport. Brushh is a mix of smaller projects, so it is not in this layout.
  *
  * There are no scroll-triggered fade-ins: the pocket opening is the one motion
  * moment, and competing entrances would blunt it.

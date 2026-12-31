@@ -1,3 +1,12 @@
+import artViewings from '../assets/Brushh/art-viewings.webp'
+import clstAnalytics from '../assets/Brushh/clst-analytics.webp'
+import clstMaturityIterations from '../assets/Brushh/clst-maturity-iterations.webp'
+import clstMaturityList from '../assets/Brushh/clst-maturity-list.webp'
+import clstNewTrade from '../assets/Brushh/clst-new-trade.webp'
+import clstOfferOptions from '../assets/Brushh/clst-offer-options.webp'
+import clstTradingBoard from '../assets/Brushh/clst-trading-board.webp'
+import uxWomxnsCollective from '../assets/Brushh/ux-womxns-collective.webp'
+
 /**
  * Cloudinary-hosted media for the DoorFeed case study.
  *
@@ -265,3 +274,15 @@ export const NEW_PLATFORM = {
   /** Starting a task from the prompt. */
   startWithPrompt: video('chat_video_-_start_with_prompt'),
 } as const
+
+/** Brushh. Small compressed crops, so these ship with the site instead of from Cloudinary. */
+export const BRUSHH = {
+  tradingBoard: clstTradingBoard,
+  newTrade: clstNewTrade,
+  maturityIterations: clstMaturityIterations,
+  maturityList: clstMaturityList,
+  offerOptions: clstOfferOptions,
+  analytics: clstAnalytics,
+  artViewings,
+  uxWomxnsCollective,
+}

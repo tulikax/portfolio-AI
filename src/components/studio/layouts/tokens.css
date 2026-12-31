@@ -671,6 +671,21 @@ body .pocket--static * {
   pointer-events: none;
 }
 
+/* One main screen over two supporting ones */
+.case-deck-screens {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+}
+
+.case-deck-screens img:first-child {
+  grid-column: 1 / -1;
+}
+
 .case-deck-media-title {
   flex: 1;
   display: flex;

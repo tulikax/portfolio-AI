@@ -9,7 +9,7 @@ import {
   type PanInfo,
   type Variants,
 } from 'framer-motion'
-import { getSlides, type CaseSlide, type Project } from '../data'
+import { getSlides, type CaseImage, type CaseSlide, type Project } from '../data'
 import CaseSummary from './CaseSummary'
 import CaseVisual from './CaseVisual'
 import DeckTweaks from './DeckTweaks'
@@ -118,6 +118,18 @@ function IntroFace({ project }: { project: Project }) {
   )
 }
 
+function SlideImage({ image }: { image: CaseImage }) {
+  return (
+    <img
+      src={image.src}
+      alt={image.alt}
+      draggable={false}
+      decoding="async"
+      style={image.matte ? { objectFit: 'contain', objectPosition: 'center', background: image.matte } : undefined}
+    />
+  )
+}
+
 function SlideFace({ slide, number }: { slide: CaseSlide; number: number }) {
   return (
     <>
@@ -159,7 +171,15 @@ function SlideFace({ slide, number }: { slide: CaseSlide; number: number }) {
             </ul>
           </div>
         ) : slide.image ? (
-          <img src={slide.image.src} alt={slide.image.alt} draggable={false} decoding="async" />
+          slide.supporting ? (
+            <div className="case-deck-screens">
+              {[slide.image, ...slide.supporting].map((image) => (
+                <SlideImage key={image.src} image={image} />
+              ))}
+            </div>
+          ) : (
+            <SlideImage image={slide.image} />
+          )
         ) : (
           <span className="case-deck-media-title" aria-hidden="true">
             {slide.title}

@@ -1,5 +1,5 @@
 import { SUBSTACK_URL } from '../../../constants/currently'
-import { DELOITTE, MID_PLATFORM, OLD_PLATFORM, SIGTECH } from '../../../constants/media'
+import { BRUSHH, DELOITTE, MID_PLATFORM, OLD_PLATFORM, SIGTECH } from '../../../constants/media'
 import { CV_PUBLIC_PATH } from '../../../constants/site'
 
 /**
@@ -10,8 +10,9 @@ import { CV_PUBLIC_PATH } from '../../../constants/site'
  * (the dark site) because the copy is written differently again — outcome-first
  * headlines, a three-part short version, and a Problem/Solution/Result story.
  *
- * ⚠️ Tulika: Brushh is new here — it is in neither of the other two content
- * files, and it is the only project still without a screenshot. Deloitte keeps
+ * Brushh is in neither of the other two content files. It is a mix of smaller
+ * projects (CLST, Art Viewings, UX Womxn's Collective) rather than one product,
+ * so its deck is a tour of them, not a Problem/Solution/Result. Deloitte keeps
  * the existing `deloitte-nlg` slug so its link resolves alongside the quiet
  * layout's case study.
  */
@@ -51,7 +52,15 @@ export type CaseSummary = {
   learned: { lead: string; body: string }
 }
 
-export type CaseImage = { src: string; alt: string }
+export type CaseImage = {
+  src: string
+  alt: string
+  /**
+   * Shows the whole image on this ground colour, for boards that lose their
+   * meaning when cropped. By default an image fills the space from its top.
+   */
+  matte?: string
+}
 
 type CasePhase = { title: string; body: string }
 
@@ -96,6 +105,8 @@ export type CaseSlide = {
   title: string
   body?: string
   image?: CaseImage
+  /** Two smaller screens under `image`, for a card that covers several */
+  supporting?: [CaseImage, CaseImage]
   visual?: CaseVisual
   /** A marked gap where screenshots are still to come, listing what goes there */
   pending?: { note: string; items: string[] }
@@ -531,17 +542,20 @@ export const PROJECTS: Project[] = [
     tint: 'brushh',
     headline: 'I halved the time start-ups took to validate an MVP by prototyping in Framer and Webflow.',
     shortTitle: 'MVPs validated in half the time',
-    tags: [],
+    tags: ['CLST', 'Art Viewings', 'UX Womxn’s Collective'],
+    screenshot: { src: BRUSHH.tradingBoard, alt: 'CLST trading board, with each loan in a column for its stage' },
     short: {
       problem: 'Early-stage start-ups needed to know whether an idea worked before paying to build it properly.',
       did: 'Built design systems and validated product concepts across several start-ups and scale-ups, using fast prototypes in Framer and Webflow.',
       changed: 'MVP validation time was halved.',
     },
     caseStudy: {
+      headline:
+        'A mix of product and brand work: a crypto lending platform, an art marketplace and a community for womxn in UX.',
       product:
         'Design work across several start-ups and scale-ups: design systems, product concepts and fast prototypes to test ideas before a full build.',
       details: [
-        { value: 'Web products and no-code prototypes', label: 'surface' },
+        { value: 'Web products, prototypes and brand identity', label: 'surface' },
         { value: 'Product designer', label: 'role' },
         { value: 'Founders and small product teams', label: 'team' },
         { value: 'Design systems, concept validation, Framer, Webflow', label: 'scope' },
@@ -570,11 +584,73 @@ export const PROJECTS: Project[] = [
           body: 'Using Framer and Webflow prototypes instead of early builds',
         },
       ],
+      slides: [
+        {
+          label: 'CLST trades',
+          title: 'Making a loan',
+          body: 'CLST is a platform where institutions lend crypto to each other. Borrowers and lenders start from the same form, and a board tracks each deal from request to active trade. For offers that bundle several assets, I compared showing each value in a tooltip or under its icon.',
+          image: {
+            src: BRUSHH.tradingBoard,
+            alt: 'CLST trading board with columns for new requests, negotiation, processing and active trades',
+          },
+          supporting: [
+            {
+              src: BRUSHH.newTrade,
+              alt: 'CLST new trade form, with borrowing and a fixed date quote selected',
+            },
+            {
+              src: BRUSHH.offerOptions,
+              alt: 'Two CLST offer cards side by side: asset value in a tooltip, and asset value below the icon',
+              matte: '#eeeeee',
+            },
+          ],
+        },
+        {
+          label: 'CLST loans',
+          title: 'Keeping an eye on it',
+          body: 'The first loan cards gave one amount with interest included. The next version split out principal, interest and repayment, then a loan-to-value bar showed how close each loan was to a margin call. Analytics adds it all up by asset and counterparty.',
+          image: {
+            src: BRUSHH.maturityList,
+            alt: 'CLST maturity list, each loan with a loan-to-value bar running from rebalance to liquidation',
+          },
+          supporting: [
+            {
+              src: BRUSHH.maturityIterations,
+              alt: 'Two versions of a CLST loan card, the earlier one above the later one',
+              matte: '#eeeeee',
+            },
+            {
+              src: BRUSHH.analytics,
+              alt: 'CLST analytics page with maturity and collateral overviews broken down by asset',
+            },
+          ],
+        },
+        {
+          label: 'Art Viewings',
+          title: 'Art, seen in a room',
+          body: 'Art Viewings is an online art marketplace. A page branded for a design studio shows a piece hanging in a furnished room, so buyers can picture it in a home, then leads to the artwork itself. Premium plans sit alongside.',
+          image: {
+            src: BRUSHH.artViewings,
+            alt: 'Art Viewings screens: a painting shown in a living room, three premium plans, and an artwork for sale',
+            matte: '#ffffff',
+          },
+        },
+        {
+          label: 'Branding',
+          title: 'A brand for UX Womxn’s Collective',
+          body: 'An identity for a London community of womxn in UX: a sun and moon motif, a three-colour palette, type and usage guidelines, and the first social posts.',
+          image: {
+            src: BRUSHH.uxWomxnsCollective,
+            alt: 'UX Womxn’s Collective sun logos, brand guidelines and social posts in sand, graphite and marine',
+            matte: '#ffffff',
+          },
+        },
+      ],
     },
   },
 ]
 
-/** The three projects with screenshots — Brushh is not in the Pocket stack. */
+/** The three full case studies. Brushh is a mix of smaller projects, so it is not in the Pocket stack. */
 export const STACK_PROJECTS = PROJECTS.filter((p) => p.slug !== 'brushh')
 
 export function getProject(slug: string): Project | undefined {
