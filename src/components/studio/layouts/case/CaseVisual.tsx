@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { CaseVisual as Visual } from '../data'
+import { HandoverVisual, PeopleVisual } from './ContextVisuals'
 
 type Compare = Extract<Visual, { kind: 'compare' }>
 type Flow = Extract<Visual, { kind: 'flow' }>
@@ -133,7 +134,7 @@ function FlowVisual({ visual }: { visual: Flow }) {
 function MatrixVisual({ visual }: { visual: Matrix }) {
   return (
     <div className="case-visual case-visual--matrix">
-      <p className="case-matrix-question">{visual.question}</p>
+      {visual.question && <p className="case-matrix-question">{visual.question}</p>}
       <table className="case-matrix">
         <thead>
           <tr>
@@ -165,6 +166,8 @@ function MatrixVisual({ visual }: { visual: Matrix }) {
 }
 
 export default function CaseVisual({ visual }: { visual: Visual }) {
+  if (visual.kind === 'people') return <PeopleVisual visual={visual} />
+  if (visual.kind === 'handover') return <HandoverVisual visual={visual} />
   if (visual.kind === 'compare') return <CompareVisual visual={visual} />
   if (visual.kind === 'flow') return <FlowVisual visual={visual} />
   return <MatrixVisual visual={visual} />

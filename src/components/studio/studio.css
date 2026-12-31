@@ -137,7 +137,7 @@ body:has(.case-full) {
 }
 
 /* On a case study the deck's thumbnail row owns the bottom centre */
-.studio:has(.case-full) .layout-switcher {
+.studio:has(.case-full, .story) .layout-switcher {
   left: auto;
   right: 20px;
   transform: none;

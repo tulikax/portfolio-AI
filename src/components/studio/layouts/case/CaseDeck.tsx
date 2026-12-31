@@ -9,10 +9,14 @@ import {
   type PanInfo,
   type Variants,
 } from 'framer-motion'
-import { getSlides, type CaseSlide, type Project } from '../data'
+import { getSlides, type CaseScreen, type CaseSlide, type Project } from '../data'
+import useFinePointer from '../useFinePointer'
 import CaseSummary from './CaseSummary'
 import CaseVisual from './CaseVisual'
 import DeckTweaks from './DeckTweaks'
+import ScreenRow from './ScreenRow'
+import ScreenZoom from './ScreenZoom'
+import WatchTour from './watch/WatchTour'
 import useDeckTweaks, { type DeckTweaks as Tweaks } from './useDeckTweaks'
 
 /** A flick this fast changes card however short the drag was, in px/s. */
@@ -28,6 +32,9 @@ const WHEEL_SETTLE = 200
 
 /** Alternating rest angles for the thumbnail fan, in degrees. */
 const FAN = [-4, 3, -2, 4, -3, 2]
+
+/** Places where a wheel or a swipe scrolls something of their own, not the deck. */
+const OWN_SCROLL = '.deck-tweaks, dialog, [data-wheel="own"]'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -80,6 +87,8 @@ const fadeVariants: Variants = {
   exit: { opacity: 0, transition: { duration: 0.15 } },
 }
 
+type OpenScreen = (screens: CaseScreen[], index: number) => void
+
 type Card = { kind: 'intro' } | { kind: 'slide'; slide: CaseSlide; number: number }
 
 /**
@@ -118,7 +127,74 @@ function IntroFace({ project }: { project: Project }) {
   )
 }
 
-function SlideFace({ slide, number }: { slide: CaseSlide; number: number }) {
+/** The opening card when the project leads with its screens. */
+function CoverFace({
+  project,
+  cover,
+  onOpen,
+}: {
+  project: Project
+  cover: NonNullable<Project['caseStudy']['cover']>
+  onOpen: OpenScreen
+}) {
+  return (
+    <>
+      <div className="case-deck-text case-summary-text">
+        <p className="case-deck-label">
+          {project.company}, {project.when.toLowerCase()}
+        </p>
+        <div className="case-deck-text-main">
+          <p className="case-summary-headline" aria-hidden="true">
+            {project.caseStudy.headline ?? project.headline}
+          </p>
+          <p className="case-cover-note">{cover.note}</p>
+        </div>
+      </div>
+
+      <div className="case-deck-media">
+        <ScreenRow screens={cover.screens} onOpen={(i) => onOpen(cover.screens, i)} />
+      </div>
+    </>
+  )
+}
+
+/** A card given over to its screens, with one line of text above them. */
+function ScreensFace({
+  slide,
+  screens,
+  onOpen,
+}: {
+  slide: CaseSlide
+  screens: CaseScreen[]
+  onOpen: OpenScreen
+}) {
+  const [first] = screens
+  return (
+    <>
+      <div className="case-screens-head">
+        <p className="case-deck-label">{slide.label}</p>
+        <h2 className="case-deck-title">{slide.title}</h2>
+        {slide.body && <p className="case-deck-body">{slide.body}</p>}
+      </div>
+      {first.tour ? (
+        <WatchTour screen={first} tour={first.tour} onEnlarge={() => onOpen(screens, 0)} />
+      ) : (
+        <ScreenRow screens={screens} onOpen={(i) => onOpen(screens, i)} />
+      )}
+    </>
+  )
+}
+
+function SlideFace({
+  slide,
+  number,
+  onOpen,
+}: {
+  slide: CaseSlide
+  number: number
+  onOpen: OpenScreen
+}) {
+  const { screens } = slide
   return (
     <>
       <div className="case-deck-text">
@@ -147,7 +223,9 @@ function SlideFace({ slide, number }: { slide: CaseSlide; number: number }) {
       </div>
 
       <div className="case-deck-media">
-        {slide.visual ? (
+        {screens ? (
+          <ScreenRow screens={screens} onOpen={(i) => onOpen(screens, i)} />
+        ) : slide.visual ? (
           <CaseVisual visual={slide.visual} />
         ) : slide.pending ? (
           <div className="case-deck-pending">
@@ -180,14 +258,17 @@ function CardFace({
   project,
   draggable,
   onSwipe,
+  onOpen,
 }: {
   card: Card
   project: Project
   draggable: boolean
   onSwipe: (dir: 1 | -1) => void
+  onOpen: OpenScreen
 }) {
   const x = useMotionValue(0)
   const tilt = useTransform(x, [-320, 320], [-7, 7])
+  const dragged = useRef(false)
 
   function handleDragEnd(_: unknown, info: PanInfo) {
     const { offset, velocity } = info
@@ -196,22 +277,41 @@ function CardFace({
   }
 
   const summary = card.kind === 'intro' ? project.caseStudy.summary : undefined
+  const cover = card.kind === 'intro' ? project.caseStudy.cover : undefined
+  const fullScreens = card.kind === 'slide' && !card.slide.stats ? card.slide.screens : undefined
+  const layout = fullScreens
+    ? ' case-deck-face--screens'
+    : cover || (card.kind === 'slide' && card.slide.screens)
+      ? ' case-deck-face--split'
+      : card.kind === 'intro' && !summary
+        ? ' case-deck-face--intro'
+        : ''
 
   return (
     <motion.div
-      className={`case-deck-face${card.kind === 'intro' && !summary ? ' case-deck-face--intro' : ''}`}
+      className={`case-deck-face${layout}`}
       style={{ x, rotate: tilt }}
       drag={draggable ? 'x' : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.6}
+      onPointerDownCapture={() => (dragged.current = false)}
+      onDragStart={() => (dragged.current = true)}
       onDragEnd={handleDragEnd}
+      // Letting go of a swipe over a screen must not also enlarge it
+      onClickCapture={(e) => {
+        if (dragged.current) e.stopPropagation()
+      }}
     >
       {summary ? (
         <CaseSummary project={project} summary={summary} />
+      ) : cover ? (
+        <CoverFace project={project} cover={cover} onOpen={onOpen} />
       ) : card.kind === 'intro' ? (
         <IntroFace project={project} />
+      ) : fullScreens ? (
+        <ScreensFace slide={card.slide} screens={fullScreens} onOpen={onOpen} />
       ) : (
-        <SlideFace slide={card.slide} number={card.number} />
+        <SlideFace slide={card.slide} number={card.number} onOpen={onOpen} />
       )}
     </motion.div>
   )
@@ -249,6 +349,8 @@ export default function CaseDeck({
   const showTweaks = import.meta.env.DEV || params.has('tweak')
 
   const [[index, dir], setPosition] = useState<[number, number]>([0, 1])
+  const [zoom, setZoom] = useState<{ screens: CaseScreen[]; index: number } | null>(null)
+  const finePointer = useFinePointer()
 
   /** Steps relative to whatever card is showing when the update lands. */
   const step = useCallback(
@@ -268,8 +370,7 @@ export default function CaseDeck({
 
   /**
    * Scrolling down anywhere on the page moves forward and scrolling up moves
-   * back; nothing under the cursor scrolls on its own, so the wheel always
-   * means the deck.
+   * back. Only the lists and dials on a live watch keep the wheel for themselves.
    *
    * A trackpad keeps firing wheel events for a second or more after the
    * fingers lift. That momentum only ever decays, so once a step has settled a
@@ -284,7 +385,7 @@ export default function CaseDeck({
     let spent = false
 
     function onWheel(e: WheelEvent) {
-      if ((e.target as Element).closest('.deck-tweaks')) return
+      if ((e.target as Element).closest(OWN_SCROLL)) return
       e.preventDefault()
 
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1
@@ -335,6 +436,11 @@ export default function CaseDeck({
 
   const cardLabel = (card: Card) => (card.kind === 'intro' ? 'Overview' : card.slide.label)
 
+  // On touch, a sideways swipe over a row of screens scrolls the row
+  const active = cards[index]
+  const hasScreens = active.kind === 'slide' ? !!active.slide.screens : !!project.caseStudy.cover
+  const draggable = total > 1 && (finePointer || !hasScreens)
+
   const motionCustom: Motion = { dir, t: tweaks }
 
   const deck = (
@@ -348,7 +454,10 @@ export default function CaseDeck({
       aria-label={`${project.company} case study`}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
-      onTouchStart={(e) => (touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchStart={(e) => {
+        const own = (e.target as Element).closest(OWN_SCROLL)
+        touchStart.current = own ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      }}
       onTouchEnd={handleTouchEnd}
     >
       <div className="case-deck-bar">
@@ -380,8 +489,9 @@ export default function CaseDeck({
             <CardFace
               card={cards[index]}
               project={project}
-              draggable={total > 1}
+              draggable={draggable}
               onSwipe={(d) => goTo(index + d)}
+              onOpen={(screens, i) => setZoom({ screens, index: i })}
             />
           </motion.div>
         </AnimatePresence>
@@ -409,7 +519,7 @@ export default function CaseDeck({
       <div className="case-deck-pager">
         <ol className="case-deck-thumbs" style={{ ['--count' as string]: Math.max(total - 2, 1) }}>
           {cards.map((card, i) => {
-            const image = card.kind === 'slide' ? card.slide.image : project.screenshot
+            const image = card.kind === 'slide' ? (card.slide.image ?? card.slide.screens?.[0]) : project.screenshot
             const offset = i - index
             const state = offset < 0 ? 'past' : offset === 0 ? 'current' : 'next'
             // Past cards pile against the left edge and upcoming ones against the
@@ -461,6 +571,15 @@ export default function CaseDeck({
         {heading}
         {deck}
       </main>
+
+      {zoom && (
+        <ScreenZoom
+          screens={zoom.screens}
+          index={zoom.index}
+          onChange={(i) => setZoom({ ...zoom, index: i })}
+          onClose={() => setZoom(null)}
+        />
+      )}
 
       {showTweaks && (
         <DeckTweaks

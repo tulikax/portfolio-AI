@@ -1,0 +1,221 @@
+/**
+ * The section scroller: marks down the window's edge, or a button on a phone.
+ */
+
+.section-scroller {
+  position: fixed;
+  z-index: 70;
+  font-size: 13px;
+  color: var(--color-ink);
+}
+
+.section-scroller ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-scroller li button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.section-scroller li button[aria-current] {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.section-scroller i {
+  flex: none;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--color-ink) 24%, transparent);
+  transition:
+    width var(--duration-base) var(--ease-out),
+    background-color var(--duration-base);
+}
+
+.section-scroller [data-past] i {
+  background: color-mix(in oklab, var(--color-ink) 55%, transparent);
+}
+
+.section-scroller [aria-current] i {
+  width: 24px;
+  background: var(--color-ink);
+}
+
+@media (min-width: 900px) {
+  .section-scroller {
+    top: 50%;
+    right: 0;
+    border-radius: 16px 0 0 16px;
+    transform: translateY(-50%);
+  }
+
+  .section-scroller li button {
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 30px;
+    /* Clear of the scrollbar, which some systems draw over the page */
+    padding: 0 14px 0 2px;
+  }
+
+  /* Out of the layout until asked for, so they never cover the picture beside them */
+  .section-scroller li span {
+    display: none;
+  }
+
+  .section-scroller:is(:hover, :has(:focus-visible)) {
+    padding: 10px 0 10px 10px;
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-shot);
+  }
+
+  .section-scroller:is(:hover, :has(:focus-visible)) li span {
+    display: inline;
+    animation: section-scroller-name var(--duration-base) var(--ease-out);
+  }
+
+  .section-scroller li button:hover {
+    color: var(--color-ink);
+  }
+
+  .section-scroller li button:hover i {
+    width: 24px;
+  }
+
+  .section-scroller-toggle {
+    display: none;
+  }
+}
+
+/* A narrower margin, shared with the highlight around the current step */
+@media (min-width: 900px) and (max-width: 1239px) {
+  .section-scroller li button {
+    padding-right: 10px;
+  }
+
+  .section-scroller i {
+    width: 8px;
+  }
+
+  .section-scroller [aria-current] i,
+  .section-scroller li button:hover i {
+    width: 15px;
+  }
+}
+
+/* Room in the margin for the names, so they can always show */
+@media (min-width: 1560px) {
+  .section-scroller li span {
+    display: inline;
+  }
+}
+
+@keyframes section-scroller-name {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+@media (max-width: 899px) {
+  .section-scroller {
+    bottom: 20px;
+    left: var(--space-page-x);
+  }
+
+  .section-scroller ol,
+  .section-scroller-toggle {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-tile-shot);
+  }
+
+  .section-scroller ol {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    min-width: 180px;
+    max-height: calc(100svh - 120px);
+    padding: 6px;
+    overflow-y: auto;
+    border-radius: 18px;
+  }
+
+  .section-scroller[data-open] ol {
+    display: block;
+  }
+
+  .section-scroller li button {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  /* The same room for every mark, so the names stay lined up */
+  .section-scroller li i {
+    margin-right: 12px;
+  }
+
+  .section-scroller li [aria-current] i {
+    margin-right: 0;
+  }
+
+  .section-scroller-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .section-scroller-toggle span:not(.sr-only) {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-scroller-toggle strong {
+    font-weight: 500;
+  }
+
+  .section-scroller-toggle svg {
+    width: 10px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate var(--duration-base) var(--ease-out);
+  }
+
+  [data-open] > .section-scroller-toggle svg {
+    rotate: 180deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-scroller li span,
+  .section-scroller i,
+  .section-scroller-toggle svg {
+    animation: none;
+    transition: none;
+  }
+}

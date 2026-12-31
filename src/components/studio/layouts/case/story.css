@@ -1,0 +1,338 @@
+/**
+ * A case study as one scrolling page around a watch that stays in view.
+ */
+
+.story-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 var(--space-page-x) var(--space-footer-top);
+}
+
+.story-bar,
+.story-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.story-bar {
+  padding-bottom: 12px;
+}
+
+.story-end {
+  margin-top: var(--space-stack-gap);
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+}
+
+/* ── Text ─────────────────────────────────────────────────────────────────── */
+
+.story-label {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.story-headline,
+.story-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.story-headline {
+  font-size: clamp(34px, 4.2vw, 60px);
+  line-height: 1.05;
+}
+
+.story-title {
+  font-size: clamp(27px, 2.9vw, 40px);
+  line-height: 1.1;
+}
+
+.story-body {
+  max-width: 52ch;
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.story .case-visual {
+  flex: none;
+  margin-top: 28px;
+  font-size: 14px;
+}
+
+/* ── The pinned watch ─────────────────────────────────────────────────────── */
+
+.story-grid + .story-grid {
+  margin-top: clamp(56px, 11vh, 112px);
+}
+
+.story-stage {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: color-mix(in oklab, var(--tint) 55%, var(--color-bg));
+}
+
+.story-watch {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+
+/* Leaves room for the controls and the direction beneath */
+.story-watch .watch {
+  width: min(100cqw, 100cqh - 78px);
+}
+
+.story-watch .watch-direction {
+  width: min(100cqw, 340px);
+  max-width: none;
+  margin-inline: calc((100% - min(100cqw, 340px)) / 2);
+}
+
+/* At the end of a list on the watch, the page carries on scrolling */
+.story-watch .watch-list {
+  overscroll-behavior: auto;
+}
+
+/* ── Steps ────────────────────────────────────────────────────────────────── */
+
+.story-steps {
+  display: grid;
+  gap: 4px;
+  margin: 24px -14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-steps button {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 2px 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-base);
+}
+
+.story-steps button[aria-current] {
+  background: color-mix(in oklab, var(--tint) 55%, var(--color-bg));
+}
+
+.story-step-number {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 25%, transparent);
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+[aria-current] > .story-step-number {
+  border-color: transparent;
+  background: var(--color-pill);
+  color: var(--color-pill-ink);
+}
+
+[data-problems] .story-step-number {
+  border-color: #c98a12;
+  font-weight: 600;
+}
+
+[data-problems] [aria-current] > .story-step-number {
+  background: #f2b63a;
+  color: #2a1d00;
+}
+
+.story-steps strong {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.story-step-direction {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.story-notes {
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.story-notes summary {
+  width: fit-content;
+  padding-block: 8px;
+  cursor: pointer;
+}
+
+.story-notes ul {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--color-muted);
+}
+
+/* ── After the watch ──────────────────────────────────────────────────────── */
+
+/* Jumping to the opening goes all the way up, past the header */
+#part-intro {
+  scroll-margin-top: 200px;
+}
+
+.story-wide {
+  margin-top: var(--space-stack-gap);
+  scroll-margin-top: 10svh;
+}
+
+.story-screens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.story-screens .case-screen {
+  margin-bottom: 10px;
+  border-radius: 14px;
+}
+
+/* ── Watch beside the text ────────────────────────────────────────────────── */
+
+@media (min-width: 900px) {
+  .story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+
+  .story-grid[data-side='left'] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .story-hero {
+    grid-area: 1 / 1;
+  }
+
+  /* The highlighted step beside the watch says the same */
+  .story-watch[data-guided] .watch-direction {
+    visibility: hidden;
+  }
+
+  .story-archive {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .story-archive .story-screens {
+    margin-top: 0;
+  }
+
+  .story-chapters {
+    grid-area: 2 / 1;
+  }
+
+  [data-side='left'] > .story-chapters {
+    grid-column: 2;
+  }
+
+  .story-stage {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    /* Short enough to fit under the header, then centred once pinned */
+    top: 66px;
+    height: calc(100svh - 132px);
+    padding: 16px;
+    border-radius: var(--radius-stage);
+  }
+
+  [data-side='left'] > .story-stage {
+    grid-column: 1 / 2;
+  }
+
+  .story-hero,
+  .story-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 40px;
+  }
+
+  /* The first screen also holds the header */
+  .story-hero {
+    min-height: calc(100svh - 180px);
+  }
+
+  .story-section {
+    min-height: 92svh;
+  }
+
+  /* A full screen, so the watch is still pinned while it is read */
+  .story-section:last-child {
+    min-height: 100svh;
+  }
+
+}
+
+/* ── Watch above the text ─────────────────────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .story-hero {
+    padding-block: 24px 28px;
+  }
+
+  .story-stage {
+    top: 0;
+    height: 50svh;
+    margin-inline: calc(var(--space-page-x) * -1);
+    padding: 8px 12px 4px;
+  }
+
+  .story-section {
+    padding-block: 36px;
+    scroll-margin-top: 50svh;
+  }
+}
+
+@media (max-width: 599px) {
+  .story-screens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .story-steps button:not([aria-current]):hover {
+    background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  }
+}

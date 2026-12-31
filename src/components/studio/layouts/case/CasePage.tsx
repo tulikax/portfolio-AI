@@ -4,6 +4,8 @@ import { SiteFooter, SiteHeader } from '../Chrome'
 import { getNextProject, getProject } from '../data'
 import { useLayoutSearch } from '../../useStudioLayout'
 import CaseDeck from './CaseDeck'
+import CaseScenes from './CaseScenes'
+import CaseStory from './CaseStory'
 
 const container: React.CSSProperties = {
   maxWidth: 'var(--container-max)',
@@ -108,7 +110,7 @@ function CaseNotFound() {
   )
 }
 
-/** The case study deck, used by the Pocket stack and Bento layouts. */
+/** The case study, as a deck or a scrolling story, used by the Pocket stack and Bento layouts. */
 export default function CasePage({ slug }: { slug: string }) {
   const project = getProject(slug)
 
@@ -118,9 +120,12 @@ export default function CasePage({ slug }: { slug: string }) {
 
   if (!project) return <CaseNotFound />
 
+  const { layout, scenes } = project.caseStudy
+  const Layout = layout === 'story' ? CaseStory : scenes ? CaseScenes : CaseDeck
+
   return (
     <div className="studio-alt">
-      <CaseDeck
+      <Layout
         key={project.slug}
         project={project}
         header={<SiteHeader />}

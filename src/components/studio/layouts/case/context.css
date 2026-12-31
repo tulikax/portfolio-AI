@@ -1,0 +1,183 @@
+/**
+ * Diagrams that set a case study's scene: who it is for, and where the work went.
+ */
+
+.case-people ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-people li {
+  display: grid;
+  align-content: start;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+}
+
+.case-people svg {
+  width: 100%;
+  height: clamp(64px, 11vh, 104px);
+  margin-bottom: 14px;
+  fill: var(--accent-fill);
+}
+
+.case-people .is-key {
+  fill: var(--accent);
+}
+
+.case-people .is-area {
+  fill: var(--accent-fill);
+}
+
+.case-people .is-line,
+.case-people .is-soft-line,
+.case-people .is-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.case-people .is-soft-line {
+  stroke: var(--accent-fill);
+}
+
+.case-people strong,
+.case-handover strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.case-people span,
+.case-handover li span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.case-visual.case-handover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr);
+  align-content: center;
+  gap: 0;
+}
+
+.case-handover section {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-row: 1;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+}
+
+.case-handover [data-side='inside'] {
+  grid-column: 1;
+  background: var(--accent-fill);
+}
+
+.case-handover [data-side='outside'] {
+  grid-column: 3;
+  border: 1.5px dashed color-mix(in oklab, var(--color-ink) 28%, transparent);
+}
+
+.case-handover h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.case-handover ol {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-handover li {
+  display: grid;
+  gap: 1px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+}
+
+.case-handover section > p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.2;
+}
+
+.case-handover-exit {
+  display: grid;
+  grid-area: 1 / 2;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.case-handover-exit svg {
+  width: 40px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 899px) {
+  .case-people ul {
+    gap: 10px;
+  }
+
+  .case-people li {
+    padding: 12px;
+  }
+
+  .case-people svg {
+    height: 56px;
+    margin-bottom: 10px;
+  }
+
+  .case-visual.case-handover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-handover section,
+  .case-handover [data-side] {
+    grid-area: auto / 1;
+  }
+
+  .case-handover [data-side='inside'] {
+    order: 1;
+  }
+
+  .case-handover-exit {
+    grid-area: auto / 1;
+    order: 2;
+    padding-block: 12px;
+  }
+
+  .case-handover-exit svg {
+    margin-block: 10px;
+    rotate: 90deg;
+  }
+
+  .case-handover [data-side='outside'] {
+    order: 3;
+  }
+}

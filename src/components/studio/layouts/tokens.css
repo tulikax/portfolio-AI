@@ -36,6 +36,7 @@
   --tint-sigtech: #dcd7ec;
   --tint-deloitte: #d4e5d8;
   --tint-brushh: #ebe0d2;
+  --tint-fitbit: #c9e6df;
 
   /* Radii */
   --radius-stage: 28px;
@@ -134,6 +135,7 @@ body[data-studio-theme='dark'] .studio-alt {
   --tint-sigtech: #2a2640;
   --tint-deloitte: #1e3027;
   --tint-brushh: #342a20;
+  --tint-fitbit: #16332d;
   --inset-front-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
   color-scheme: dark;
 }
@@ -806,6 +808,272 @@ body .pocket--static * {
   }
 }
 
+/* ── Screen cards ─────────────────────────────────────────────────────────── */
+
+/* One line of text above, and the rest of the card for the screens */
+.case-deck-face--screens {
+  grid-template-columns: none;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.case-screens-head {
+  display: grid;
+  gap: 4px;
+  padding: clamp(2px, 0.6vw, 8px) clamp(4px, 1vw, 12px) 0;
+}
+
+.case-screens-head .case-deck-label,
+.case-screens-head .case-deck-title {
+  margin: 0;
+}
+
+.case-screens-head .case-deck-title {
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1.08;
+}
+
+.case-screens {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.case-screens ul {
+  --gap: clamp(14px, 2vw, 32px);
+  --name: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Live watches carry their controls and a direction underneath */
+.case-screens ul:has(.watch) {
+  --name: 76px;
+}
+
+/* Its share of the width by shape, unless the card runs out of height first */
+.case-screens li {
+  flex: none;
+  width: min(
+    (100cqw - var(--gaps) * var(--gap)) * var(--ratio) / var(--total),
+    (100cqh - var(--name)) * var(--ratio)
+  );
+}
+
+.case-screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: clamp(14px, 1.8vw, 26px);
+  background: none;
+  box-shadow: var(--shadow-tile-shot);
+  cursor: zoom-in;
+}
+
+.case-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.case-screen-name {
+  display: block;
+  height: var(--name);
+  padding-top: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+
+.case-cover-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* Keeps the outer screens, and text beside screens, clear of the deck's arrows */
+@media (min-width: 900px) {
+  .case-deck-face--screens .case-screens,
+  .case-deck-face--screens .watch-tour {
+    margin-inline: 48px;
+  }
+
+  .case-deck-face--split .case-screens {
+    margin-right: 48px;
+  }
+
+  .case-deck-face--split .case-deck-text {
+    padding-left: 52px;
+  }
+
+  .case-deck-face--split .case-deck-stats {
+    margin-top: 20px;
+  }
+}
+
+/* Too narrow to share the width, so the row keeps its height and scrolls */
+@media (max-width: 899px) {
+  .case-screens ul {
+    justify-content: safe center;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .case-screens li {
+    width: min(76cqw, (100cqh - var(--name)) * var(--ratio));
+    scroll-snap-align: center;
+  }
+
+  /* The scrolling row would clip it to a hard edge */
+  .case-screen {
+    box-shadow: none;
+  }
+
+  /* The list needs the whole card here, and these screens appear on earlier ones */
+  .case-deck-face--split:has(.case-deck-stats) .case-deck-media {
+    display: none;
+  }
+}
+
+/* ── Enlarged screen ──────────────────────────────────────────────────────── */
+
+.screen-zoom {
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.screen-zoom::backdrop {
+  background: var(--color-overlay);
+}
+
+.screen-zoom-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 300px);
+  gap: clamp(20px, 3vw, 40px);
+  padding: 24px;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sheet);
+}
+
+.screen-zoom-media img {
+  display: block;
+  width: auto;
+  height: min(844px, 100dvh - 88px);
+  border: 1px solid var(--color-line);
+  border-radius: 30px;
+}
+
+.screen-zoom-media[data-shape='watch'] {
+  width: min(560px, 100dvh - 164px, 100vw - 420px);
+}
+
+.screen-zoom-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.screen-zoom-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.screen-zoom-notes {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.screen-zoom-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.screen-zoom-button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.screen-zoom-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.screen-zoom-button.is-close {
+  margin-left: auto;
+  background: var(--color-pill);
+  color: var(--color-pill-ink);
+}
+
+@media (max-width: 899px) {
+  .screen-zoom-panel {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .screen-zoom-media[data-shape='watch'] {
+    width: 100%;
+  }
+
+  .screen-zoom-media img {
+    width: 100%;
+    max-width: 390px;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* Always in reach, however long the screen above it is */
+  .screen-zoom-controls {
+    position: sticky;
+    bottom: -16px;
+    margin: 0 -16px -16px;
+    padding: 12px 16px;
+    background: var(--color-surface-raised);
+  }
+}
+
 /* Dashed so it reads as a gap still to fill, never as a finished panel */
 .case-deck-pending {
   flex: 1;
@@ -1192,7 +1460,7 @@ body[data-studio-theme='dark'] .case-visual {
   }
 
   .case-flow-steps li + li::before,
-  .case-flow-arrow,
+  .case-flow-graph .case-flow-arrow,
   .case-flow-loop {
     display: none;
   }
@@ -1213,9 +1481,13 @@ body[data-studio-theme='dark'] .case-visual {
     order: 1;
   }
 
-  .case-compare-audience,
+  .case-compare-audience {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .case-compare-audience ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
   }
 }
 
@@ -1927,6 +2199,15 @@ body[data-studio-theme='dark'] .case-visual {
 
   .bento-w2h2 {
     grid-row: span 2;
+  }
+
+  .bento-w4 {
+    grid-column: 1 / -1;
+  }
+
+  /* At full width the usual 16:10 stage would be taller than the screen */
+  .bento-w4 .pocket--embedded {
+    aspect-ratio: 16 / 6;
   }
 
   /**
