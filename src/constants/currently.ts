@@ -16,8 +16,8 @@ export interface RecentRead {
   title: string
   /** Byline + publication, e.g. "Verified Insider · Tom Scott & Vitor Amaral" */
   source: string
-  /** Shown on hover — her take on it */
-  take: string
+  /** Shown on hover — her take on it; no hover panel when absent */
+  take?: string
   href?: string
   /** Square icon from the source publication; falls back to a tinted tile if it fails */
   iconUrl?: string
@@ -42,8 +42,6 @@ export const NOW_PLAYING: NowPlaying = {
 export const RECENT_READ: RecentRead = {
   title: 'Imagine an Organism',
   source: 'Inference · David Lobina',
-  // ⚠️ PLACEHOLDER — your take, not mine
-  take: 'PLACEHOLDER — one or two sentences on what stuck with you.',
   href: 'https://inference-review.com/article/imagine-an-organism',
   // Inference publishes no favicon or apple-touch-icon (both 404); this is its
   // masthead logo, the only icon asset the site serves. If it ever moves, the

@@ -266,14 +266,16 @@ function ReadingTile() {
           <ArrowUpRight style={{ width: 14, height: 14, color: 'var(--text-3)', flexShrink: 0 }} />
         )}
       </div>
-      <ThoughtOverlay label="💭 my take">
-        <p style={{
-          fontFamily: 'var(--font-body)', fontWeight: 300, fontSize: '0.75rem',
-          color: 'var(--text-2)', margin: 0, lineHeight: 1.55,
-        }}>
-          {RECENT_READ.take}
-        </p>
-      </ThoughtOverlay>
+      {RECENT_READ.take && (
+        <ThoughtOverlay label="💭 my take">
+          <p style={{
+            fontFamily: 'var(--font-body)', fontWeight: 300, fontSize: '0.75rem',
+            color: 'var(--text-2)', margin: 0, lineHeight: 1.55,
+          }}>
+            {RECENT_READ.take}
+          </p>
+        </ThoughtOverlay>
+      )}
     </>
   )
 
