@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/work/:slug", "destination": "/index.html" },
+    { "source": "/studio", "destination": "/index.html" },
+    { "source": "/studio/:slug", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
